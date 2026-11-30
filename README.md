@@ -179,7 +179,7 @@ The site (`app/streamlit_app.py`) connects only as the read-only `app_reader` ro
 - **League table** for 2026/27 with points behind the leader (Q5).
 
 The form window (7 to 120 days) and the team are chosen in the sidebar and go into SQL as parameters.
-Results are cached for 10 minutes (`st.cache_data(ttl=600)`), much shorter than the 6-hour sync. Visitors only
+Results are cached for 10 minutes (`st.cache_data(ttl=600)`). Why 10 minutes: the sync runs every 6 hours, so a new sync shows up on the site at most 10 minutes later. A TTL near 6 hours could show data up to 12 hours old and hide a fresh result after a matchday; a TTL of a few seconds would send the same queries to Supabase on every click without any benefit, because the data only changes 4 times a day. Visitors only
 see short, friendly messages when the database is missing, asleep, or a query fails. Details and reasons are in
 `docs/app_spec.md`.
 
