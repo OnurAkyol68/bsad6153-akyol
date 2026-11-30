@@ -163,6 +163,26 @@ day behind, which is enough for lineup decisions before the next matchday. A run
 far below OpenLigaDB's limit of 60 per minute, and 4 runs a day is the kind of sparing use its terms ask for.
 `DATABASE_URL` reaches the job as a GitHub Actions secret; OpenLigaDB needs no API key.
 
+### The website (Week 4)
+
+```
+streamlit run app/streamlit_app.py      # opens the site at http://localhost:8501
+```
+
+The site (`app/streamlit_app.py`) connects only as the read-only `app_reader` role through
+`APP_DATABASE_URL`. It shows:
+
+- a **freshness banner** with the time of the last successful sync from `sync_runs` (warning after 24 hours),
+- **Players in form:** top scorers in the last N days, filterable by team (Q1 in `db/queries.sql`),
+- **Teams in form:** points and goals in the last N days (Q2),
+- **Next matchday:** each fixture with both teams' table positions (Q3),
+- **League table** for 2026/27 with points behind the leader (Q5).
+
+The form window (7 to 120 days) and the team are chosen in the sidebar and go into SQL as parameters.
+Results are cached for 10 minutes (`st.cache_data(ttl=600)`), much shorter than the 6-hour sync. Visitors only
+see short, friendly messages when the database is missing, asleep, or a query fails. Details and reasons are in
+`docs/app_spec.md`.
+
 ## Credits
 
 Football data from [OpenLigaDB](https://www.openligadb.de), licensed under the
