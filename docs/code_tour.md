@@ -26,9 +26,13 @@ sign-in for the Week 5 chatbot.
 | 13 | The form window goes into SQL as `make_interval(days => %s)`, the team as `t.short_name = %s`; nothing is pasted into SQL text. | 116, 118 | ✔ |
 | 14 | (b) The team list for the dropdown runs from the database; on an error the dropdown only shows "All teams". | 193-197 | ✔ |
 | 15 | (c) `APP_PASSWORD` is read from the environment and compared with `hmac.compare_digest`. | 209, 217 | ✔ |
-| 16 | The sidebar slider (7-120 days) and team dropdown are the interactions. | 237-238 | ✔ |
-| 17 | (b) The four views run their queries through `show_view`. | 252, 261, 269, 277 | ✔ |
+| 16 | The sidebar slider (7-120 days) and team dropdown are the interactions. | 237-238 (now 244-245) | ✔ |
+| 17 | (b) The four views run their queries through `show_view`. | 252, 261, 269, 277 (now 260, 269, 278, 286) | ✔ |
 | 18 | The file never writes to the database: there is no INSERT, UPDATE, or DELETE. | whole file | ✔ No `insert` or `delete`. The only hit for `update` is line 94, the banner text "Data last updated ...", which is shown on the page, not an SQL command. |
+
+**Note:** I checked the lines above on the version from commit `a7b03bd`. After my usage log I added an
+injury note to the page (`INJURY_NOTE`, 7 lines before the page section), so the lines of claims 16 and 17 moved; the
+new numbers are in brackets. Claims 1-15 did not move.
 
 ## Other files the site depends on
 

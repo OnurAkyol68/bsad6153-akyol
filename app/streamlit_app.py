@@ -224,6 +224,13 @@ def signed_in():
 
 # ---------------------------------------------------------------- page
 
+# Added after my first two real uses (docs/usage_log.md): both times I was missing injuries,
+# which OpenLigaDB does not have. The site now says so where I make the decision.
+INJURY_NOTE = (
+    "Injuries and expected lineups are not in this data. Before you line up, buy, or sell a player, "
+    "check [Ligainsider](https://www.ligainsider.de) or the Kickbase app."
+)
+
 st.title("Kickbase Lineup Assistant")
 st.caption(
     "Which Bundesliga players should I line up, buy, or sell before the next matchday? "
@@ -245,6 +252,7 @@ tab_scorers, tab_form, tab_next, tab_table = st.tabs(
 
 with tab_scorers:
     st.subheader(f"Top scorers in the last {days} days")
+    st.warning(INJURY_NOTE)
     st.caption(
         "Own goals don't count for the scorer, and goals without a known scorer are left out. "
         "OpenLigaDB has no assists, minutes played, or Kickbase points, so goals are only part of a player's form."
@@ -262,6 +270,7 @@ with tab_form:
 
 with tab_next:
     st.subheader("Next matchday: how strong is the opponent?")
+    st.warning(INJURY_NOTE)
     st.caption(
         "Table positions from the current 2026/27 table. A positive position gap means the home team "
         "is higher in the table. Kickoff times are German time."
