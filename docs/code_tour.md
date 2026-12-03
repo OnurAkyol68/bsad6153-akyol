@@ -11,9 +11,9 @@ sign-in for the Week 5 chatbot.
 
 | # | Claim | Lines | Check |
 |---|---|---|---|
-| 1 | Secrets are loaded from `.env` locally (on Render from environment settings) by `load_dotenv()`. | 22 | |
-| 2 | (c) `FRESHNESS_HOURS` is read from the environment, default 24. | 25 | |
-| 3 | Results are cached with `st.cache_data(ttl=600)` (10 minutes). | 28, 37 | |
+| 1 | Secrets are loaded from `.env` locally (on Render from environment settings) by `load_dotenv()`. | 22 | ✔ |
+| 2 | (c) `FRESHNESS_HOURS` is read from the environment, default 24. | 25 | ✘ The line is right, but `FRESHNESS_HOURS` is **not a secret**. It is a normal setting: nothing bad happens if everyone knows the warning comes after 24 hours, and it is written openly in `render.yaml` (`value: "24"`). The only secrets the app reads are `APP_DATABASE_URL` (lines 41, 49) and `APP_PASSWORD` (line 209). |
+| 3 | Results are cached with `st.cache_data(ttl=600)` (10 minutes). | 28, 37 | ✔ 600 s = 10 min |
 | 4 | (a) The database connection is opened only here, with `APP_DATABASE_URL`, and a 10-second timeout. | 41 | |
 | 5 | (c) `APP_DATABASE_URL` is read at line 41 and checked for being missing at line 49. | 41, 49 | |
 | 6 | (b) Every query runs at one place, `conn.execute(sql, params)`, with values passed as parameters. | 42 | |
