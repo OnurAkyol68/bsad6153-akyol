@@ -84,4 +84,6 @@ Verdicts: correct, wrong, made up (confident and specific with nothing behind it
 
 ## What the AI got wrong
 
-_Two or three sentences in my own words: what did it get wrong, and what would I have decided if I had trusted it?_
+Without my data, Claude did not even know which sport or league I meant: it answered the goal question with an NHL player and the table questions with the Premier League and La Liga, so none of the three Bundesliga answers was usable. For the two questions my system should decline, it gave confident answers from third-party websites instead of saying it cannot know (a lineup prediction for Caci and a Kickbase market value of about €66 million for Olise). If I had trusted it, I would have made my lineup and transfer decision without any Bundesliga form data and might have planned a transfer around a market value I had not checked in Kickbase itself.
+
+*(Drafted with my AI assistant from the answers above; I read it and agree with it.)*
