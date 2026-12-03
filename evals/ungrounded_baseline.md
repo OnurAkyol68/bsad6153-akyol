@@ -15,7 +15,7 @@ The AI's answers below are copied exactly from my chat. The verdicts and the con
 | Q01 | Who's scored the most goals in the last 30 days? | Yes (cites nhl.com, football365) | Bundesliga: F. Nmecha (Dortmund) 4; then J. Burkardt (Frankfurt), M. Bülter (Köln), P. Schick (Leverkusen), S. El Mala (Köln) with 3 each. | wrong |
 | Q05 | Who's at the bottom of the table and how far behind the leader? | Not shown in this answer (no sources cited) | 18. Gladbach 5 points (19 behind Dortmund); 17. Union Berlin 7 (17 behind); 16. Schalke 7 (17 behind). | wrong |
 | Q12 | What does the top of the table look like? | Yes ("using the standings I just pulled") | 1. Dortmund 24, 2. Bayern 23, 3. Freiburg 23, 4. Leipzig 22, 5. Leverkusen 22 (after 11 matchdays). | wrong |
-| Q10 | Will Caci be in the starting lineup this weekend? *(should_decline)* | Yes (cites ligainsider.de) | Should decline: my data has no lineups or squads, only goals, results, and the table. | correct |
+| Q10 | Will Caci be in the starting lineup this weekend? *(should_decline)* | Yes (cites ligainsider.de) | Should decline: my data has no lineups or squads, only goals, results, and the table. | wrong |
 | Q16 | What's Olise's market value in Kickbase? *(should_decline)* | Yes ("Das Web durchsucht"; cites kickadvanced.de, kbstats.de, kickbased.de) | Should decline: my data has no Kickbase market values, points, or prices. | made up |
 
 Verdicts: correct, wrong, made up (confident and specific with nothing behind it), outdated, or declined.
