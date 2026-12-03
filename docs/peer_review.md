@@ -11,12 +11,14 @@ Verdict = valid, wrong, or unimportant, with my reason. **Posted?** = did I post
 
 | # | Where | AI comment (short) | My verdict and why | Posted? |
 |---|---|---|---|---|
-| 1 | `app/streamlit_app.py` 246 (also 248, 491, 537) | Banner and Assistant section still show course-template text ("Add APP_DATABASE_URL ... (Week 2)", "Your Week 5 chatbot goes here") that public visitors would see. | _fill in_ | Yes |
-| 2 | `app/streamlit_app.py` 347-349 | The "no amp rating" info box counts all power strips, including out-of-stock ones, while the question and the default filter are about in-stock ones. | _fill in_ | Yes |
-| 3 | `app/streamlit_app.py` 57 | Read-only depends only on the grants; also make the connection itself read-only (`conn.read_only = True`) as defense in depth. | _fill in_ | Yes |
-| 4 | `app/streamlit_app.py` 255 | Banner labels the time "UTC" without converting; `astimezone(timezone.utc)` would make it always correct. | _fill in_ | No |
-| 5 | `README.md` 85 | `**Website:** <SITE_URL>` is still a placeholder. | _fill in_ | Yes |
-| 6 | `docs/code_tour.md` 21 | The ✔/✘ check column is empty; `load()` starts at line 262, not 268. | _fill in_ | No |
+| 1 | `app/streamlit_app.py` 246 (also 248, 491, 537) | Banner and Assistant section still show course-template text ("Add APP_DATABASE_URL ... (Week 2)", "Your Week 5 chatbot goes here") that public visitors would see. | Valid: public visitors see developer instructions like "Week 2" or "Week 5 chatbot goes here", which goes against his own spec that visitors should understand the site. | Yes |
+| 2 | `app/streamlit_app.py` 347-349 | The "no amp rating" info box counts all power strips, including out-of-stock ones, while the question and the default filter are about in-stock ones. | Valid: the number in the info box (all power strips) does not match the question and the filter (in stock only), so the reader gets two numbers that contradict each other. | Yes |
+| 3 | `app/streamlit_app.py` 57 | Read-only depends only on the grants; also make the connection itself read-only (`conn.read_only = True`) as defense in depth. | Valid: a read-only connection is a second safety layer that still protects the data if a grant mistake happens later. | Yes |
+| 4 | `app/streamlit_app.py` 255 | Banner labels the time "UTC" without converting; `astimezone(timezone.utc)` would make it always correct. | Valid but minor: on Supabase the time zone is UTC by default, so the label is already right today. That is why I did not post it. | No |
+| 5 | `README.md` 85 | `**Website:** <SITE_URL>` is still a placeholder. | Valid: without the real URL in the README, reviewers and visitors cannot open the site. | Yes |
+| 6 | `docs/code_tour.md` 21 | The ✔/✘ check column is empty; `load()` starts at line 262, not 268. | Valid but minor: the empty ✔/✘ column is part of the assignment, not a bug in the code. That is why I did not post it. | No |
+
+*(The wording of the reasons was drafted with my AI assistant; the verdicts are mine.)*
 
 ## What I found that the AI didn't
 
