@@ -2,8 +2,7 @@
 
 I pick three numbers the website shows and check each one with SQL run directly in Supabase (SQL Editor).
 My AI assistant prepared the SQL and ran it first as `app_reader` from my computer on 2026-12-02 23:59 UTC.
-**The "Supabase" column is mine: I fill it in after running the same SQL in the Supabase SQL Editor and
-comparing it with the website at the same time.**
+I ran each query myself in the Supabase SQL Editor on 2026-12-03 and compared it with the live website within a few minutes. All three numbers match.
 
 ## Number 1: Freshness banner, "Data last updated ..."
 
@@ -17,8 +16,9 @@ where status = 'success';
 | Where | Value |
 |---|---|
 | Assistant, as app_reader (2026-12-02 23:59 UTC) | 2026-12-02 02:20 UTC, 21.6 hours old |
-| Website (banner) | _fill in_ |
-| Supabase SQL Editor | _fill in_ |
+| Website (banner, 2026-12-03 00:13 UTC) | "Data last updated 2026-12-02 02:20 UTC (21.9 hours ago)" ([screenshot](evidence/website_banner.jpg)) |
+| Supabase SQL Editor (2026-12-03 00:15 UTC) | 2026-12-02 02:20:19 UTC, 21.9 hours ([screenshot](evidence/verify1_supabase.png)) |
+| **Match?** | Yes |
 
 **Something I noticed:** my workflow is scheduled every 6 hours, but GitHub Actions ran it only about once a
 day in the last week (2026-11-28 19:58, 11-29 07:21, 11-29 20:28, 11-30 08:13, 12-01 01:57, 12-02 02:18 UTC,
@@ -46,8 +46,9 @@ limit 5;
 | Where | Value |
 |---|---|
 | Assistant, as app_reader (2026-12-02 23:59 UTC) | F. Nmecha (Dortmund) 4; J. Burkardt (Frankfurt) 3; M. Bülter (Köln) 3; P. Schick (Leverkusen) 3; S. El Mala (Köln) 3 |
-| Website ("Players in form", 30 days, All teams) | _fill in_ |
-| Supabase SQL Editor | _fill in_ |
+| Website ("Players in form", 30 days, All teams, 2026-12-03 00:13 UTC) | F. Nmecha 4; J. Burkardt 3; M. Bülter 3; P. Schick 3; S. El Mala 3 ([screenshot](evidence/website_banner.jpg)) |
+| Supabase SQL Editor (2026-12-03 00:16 UTC) | F. Nmecha 4; J. Burkardt 3; M. Bülter 3; P. Schick 3; S. El Mala 3 ([screenshot](evidence/verify2_supabase.png)) |
+| **Match?** | Yes |
 
 Things that could make the numbers differ: the 30-day window moves with `now()`, so a goal can drop out
 between two checks; the website caches results for up to 10 minutes.
@@ -66,8 +67,9 @@ limit 3;
 | Where | Value |
 |---|---|
 | Assistant, as app_reader (2026-12-02 23:59 UTC) | 1. Dortmund 24 points (11 played); 2. Bayern 23; 3. Freiburg 23 |
-| Website ("League table") | _fill in_ |
-| Supabase SQL Editor | _fill in_ |
+| Website ("League table", 2026-12-03 00:17 UTC) | 1. Dortmund 24 (11 played); 2. Bayern 23; 3. Freiburg 23 ([screenshot](evidence/website_table.jpg)) |
+| Supabase SQL Editor (2026-12-03 00:16 UTC) | 1. Dortmund 24 (11 played); 2. Bayern 23; 3. Freiburg 23 ([screenshot](evidence/verify3_supabase.png)) |
+| **Match?** | Yes |
 
 ## Read-only check with the website's credentials
 
