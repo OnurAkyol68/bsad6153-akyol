@@ -1,7 +1,7 @@
 # Peer Review (Week 4, Part D)
 
 **I reviewed:** Anthony Huie, https://github.com/SmrtAss911/bsad6153-huie/pull/9 (head commit f2484fc)
-**My review on GitHub:** _link to my posted review_
+**My review on GitHub:** https://github.com/SmrtAss911/bsad6153-huie/pull/9#pullrequestreview-6161204436
 **AI first pass:** Claude (Claude Code), asked to focus on secrets, SQL parameterization, read-only access,
 whether the numbers are right, and error handling. I checked every comment against Anthony's code myself.
 
