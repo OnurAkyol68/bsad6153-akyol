@@ -1,6 +1,6 @@
 # App Spec (Week 4)
 
-**Site:** Kickbase Lineup Assistant (`app/streamlit_app.py`), deployed on Render. Domain: _to be added_.
+**Site:** Kickbase Lineup Assistant (`app/streamlit_app.py`), live at https://bsad6153-project-rd5r.onrender.com. Own domain: _to be added_.
 **Decision it supports:** Which Bundesliga players to line up, buy, and sell in my Kickbase team before each
 matchday (see `docs/baseline_log.md`).
 **Who uses it:** Me, before each matchday and during the transfer week. Anyone may read it (public match data

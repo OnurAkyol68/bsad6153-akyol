@@ -2,7 +2,7 @@
 
 **Student:** Onur Akyol
 **My decision:** Which Bundesliga players to line up, buy, and sell in my Kickbase team before each matchday.
-**Website:** &lt;your domain, from Week 4&gt;
+**Website:** https://bsad6153-project-rd5r.onrender.com (Render free tier: the first visit after a quiet period takes about a minute while the site wakes up). Own domain: pending.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
