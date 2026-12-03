@@ -2,7 +2,7 @@
 
 **Student:** Onur Akyol
 **My decision:** Which Bundesliga players to line up, buy, and sell in my Kickbase team before each matchday.
-**Website:** &lt;your domain, from Week 4&gt;
+**Website:** https://bsad6153-project-rd5r.onrender.com (Render free tier: the first visit after a quiet period takes about a minute while the site wakes up). Own domain: pending.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
@@ -162,6 +162,26 @@ Friday to Sunday and OpenLigaDB updates results within hours, so 6 hours keeps m
 day behind, which is enough for lineup decisions before the next matchday. A run sends about 36 requests,
 far below OpenLigaDB's limit of 60 per minute, and 4 runs a day is the kind of sparing use its terms ask for.
 `DATABASE_URL` reaches the job as a GitHub Actions secret; OpenLigaDB needs no API key.
+
+### The website (Week 4)
+
+```
+streamlit run app/streamlit_app.py      # opens the site at http://localhost:8501
+```
+
+The site (`app/streamlit_app.py`) connects only as the read-only `app_reader` role through
+`APP_DATABASE_URL`. It shows:
+
+- a **freshness banner** with the time of the last successful sync from `sync_runs` (warning after 24 hours),
+- **Players in form:** top scorers in the last N days, filterable by team (Q1 in `db/queries.sql`),
+- **Teams in form:** points and goals in the last N days (Q2),
+- **Next matchday:** each fixture with both teams' table positions (Q3),
+- **League table** for 2026/27 with points behind the leader (Q5).
+
+The form window (7 to 120 days) and the team are chosen in the sidebar and go into SQL as parameters.
+Results are cached for 10 minutes (`st.cache_data(ttl=600)`). Why 10 minutes: the sync runs every 6 hours, so a new sync shows up on the site at most 10 minutes later. A TTL near 6 hours could show data up to 12 hours old and hide a fresh result after a matchday; a TTL of a few seconds would send the same queries to Supabase on every click without any benefit, because the data only changes 4 times a day. Visitors only
+see short, friendly messages when the database is missing, asleep, or a query fails. Details and reasons are in
+`docs/app_spec.md`.
 
 ## Credits
 
