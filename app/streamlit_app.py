@@ -230,10 +230,10 @@ def show_trace(trace):
     """The 'show your work' expander under every answer: tools, arguments, rows, tokens, cost, time."""
     with st.expander("Trace: how this answer was made"):
         st.markdown(
-            f"**Model:** `{trace['model']}` · **Steps:** {trace['steps']} · "
+            f"**Model:** `{', '.join(trace.get('models_used') or [trace['model']])}` ({trace['provider']}) · **Steps:** {trace['steps']} · "
             f"**Tokens:** {trace['input_tokens']} in / {trace['output_tokens']} out · "
-            f"**Cost:** ${trace['cost_usd']:.4f} (free tier; on the paid tier "
-            f"${trace['paid_equivalent_cost_usd']:.4f}) · **Response time:** {trace['seconds']:.1f} s"
+            f"**Cost:** ${trace['cost_usd']:.4f} (free model; same tokens on {chatbot.PAID_MODEL_FOR_ESTIMATE}: "
+            f"${trace['paid_equivalent_cost_usd']:.5f}) · **Response time:** {trace['seconds']:.1f} s"
         )
         if not trace["tool_calls"]:
             st.write("No tool was called.")

@@ -61,7 +61,7 @@ every command before you approve it, and keep auto-approve off.
 | `DATABASE_URL` (owner) | `.env` | **never** | Actions secret |
 | `APP_DATABASE_URL` (read-only) | `.env` | environment setting | if your checks need it |
 | `AGENT_DATABASE_URL` | `.env` | environment setting | no |
-| LLM key (`GROQ_API_KEY`), `APP_PASSWORD` | `.env` | environment setting | no |
+| LLM key (`OPENROUTER_API_KEY`), `APP_PASSWORD` | `.env` | environment setting | no |
 | Data API key | `.env` | no | Actions secret |
 
 `.env.example` lists the names only. If a secret ever leaks, revoke or rotate it first, then tell the instructor.
@@ -191,7 +191,7 @@ python evals/run_evals.py                                                     # 
 ```
 
 Below the data views, signed-in users (password in `APP_PASSWORD`) can ask the **Assistant**. It uses the
-Groq free tier (`GROQ_API_KEY`, model `llama-3.3-70b-versatile`) with five narrow tools in `app/chatbot.py`,
+OpenRouter free models (`OPENROUTER_API_KEY`, model `openrouter/free`) with five narrow tools in `app/chatbot.py`,
 each a fixed, parameterized query as `app_reader`. Every answer starts with a stale-data warning when the last
 sync is older than 24 hours and ends with a Sources block (tools, parameters, record IDs), both written by code.
 Under each answer, a **Trace** expander shows the tool calls, arguments, row counts, tokens, cost and response time.

@@ -16,7 +16,8 @@ How it stays grounded (see docs/chatbot_rules.md):
   * Hard limits: MAX_TOKENS per response, MAX_STEPS tool rounds, MAX_QUESTION_CHARS,
     MAX_MESSAGES_PER_SESSION (enforced in the website).
 
-Provider: Groq free tier (OpenAI-compatible API), no payment card. Key in GROQ_API_KEY.
+Provider: OpenRouter free models (OpenAI-compatible API), no payment card. Key in OPENROUTER_API_KEY.
+If only GROQ_API_KEY is set, the Groq free tier is used instead (same code, other base URL).
 """
 
 import json
@@ -33,8 +34,19 @@ load_dotenv()
 
 # ---------------------------------------------------------------- limits and settings
 
-GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")  # supports tool use
+# OpenRouter first; Groq as a fallback provider. Both speak the OpenAI-style API.
+if os.environ.get("OPENROUTER_API_KEY") or not os.environ.get("GROQ_API_KEY"):
+    PROVIDER = "openrouter"
+    BASE_URL = "https://openrouter.ai/api/v1"
+    API_KEY_NAME = "OPENROUTER_API_KEY"
+    # "openrouter/free" picks a free model that supports the features the request needs (tool calling).
+    # The model that actually answered is recorded in the trace.
+    MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
+else:
+    PROVIDER = "groq"
+    BASE_URL = "https://api.groq.com/openai/v1"
+    API_KEY_NAME = "GROQ_API_KEY"
+    MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
 
 MAX_TOKENS = 700                 # cap on each model response
 MAX_STEPS = 5                    # tool rounds per question; the loop stops here whatever the model wants
@@ -47,13 +59,14 @@ FRESHNESS_HOURS = float(os.environ.get("FRESHNESS_HOURS", "24"))
 SEASONS = (2025, 2026)           # the only seasons in the database (2026 = 2026/27, running)
 CURRENT_SEASON = 2026
 
-# Free tier: I pay $0. The paid price is recorded too, so the cost estimate is a real number:
-# Groq on-demand price for llama-3.3-70b-versatile, $0.59 input / $0.79 output per million
-# tokens (groq.com/pricing; check before you rely on it).
+# Free models: I pay $0. A paid price is recorded too, so the cost estimate is a real number:
+# Claude Haiku 5.5, $0.10 input / $0.50 output per million tokens
+# (platform.claude.com/docs/en/about-claude/pricing, the model in my Implementation Brief).
 PRICE_INPUT_PER_MTOK = float(os.environ.get("PRICE_INPUT_PER_MTOK", "0"))
 PRICE_OUTPUT_PER_MTOK = float(os.environ.get("PRICE_OUTPUT_PER_MTOK", "0"))
-PAID_PRICE_INPUT_PER_MTOK = 0.59
-PAID_PRICE_OUTPUT_PER_MTOK = 0.79
+PAID_MODEL_FOR_ESTIMATE = "Claude Haiku 5.5"
+PAID_PRICE_INPUT_PER_MTOK = 0.10
+PAID_PRICE_OUTPUT_PER_MTOK = 0.50
 
 
 class ChatLimitError(Exception):
@@ -500,10 +513,10 @@ def _freshness_warning():
 # ---------------------------------------------------------------- the chat loop
 
 def _client():
-    key = os.environ.get("GROQ_API_KEY")
+    key = os.environ.get(API_KEY_NAME)
     if not key:
-        raise ChatLimitError("The chatbot is not configured yet (GROQ_API_KEY is missing).")
-    return openai.OpenAI(api_key=key, base_url=GROQ_BASE_URL, max_retries=0, timeout=60)
+        raise ChatLimitError(f"The chatbot is not configured yet ({API_KEY_NAME} is missing).")
+    return openai.OpenAI(api_key=key, base_url=BASE_URL, max_retries=0, timeout=60)
 
 
 def ask(question, history=None):
@@ -520,7 +533,7 @@ def ask(question, history=None):
                              f"(yours has {len(question)}).")
 
     started = time.perf_counter()
-    trace = {"model": MODEL, "question": question, "tool_calls": [], "steps": 0,
+    trace = {"provider": PROVIDER, "model": MODEL, "models_used": [], "question": question, "tool_calls": [], "steps": 0,
              "input_tokens": 0, "output_tokens": 0}
     client = _client()
     today = datetime.now(_berlin()).strftime("%A, %Y-%m-%d")
@@ -538,7 +551,7 @@ def ask(question, history=None):
             )
         except openai.RateLimitError as error:
             body = str(error).lower()
-            if "per day" in body or "tpd" in body or "rpd" in body:
+            if "per day" in body or "per-day" in body or "tpd" in body or "rpd" in body:
                 raise ChatLimitError("The free daily limit of my AI provider is used up. "
                                      "Please try again tomorrow.") from None
             raise ChatLimitError("Too many questions in a short time (free-tier rate limit). "
@@ -559,6 +572,11 @@ def ask(question, history=None):
         if response.usage:
             trace["input_tokens"] += response.usage.prompt_tokens or 0
             trace["output_tokens"] += response.usage.completion_tokens or 0
+        if response.model and response.model not in trace["models_used"]:
+            trace["models_used"].append(response.model)   # with openrouter/free: the model that really answered
+        if not response.choices:
+            text = "Sorry, the AI provider returned no answer. Please try again."
+            break
         choice = response.choices[0]
         message = choice.message
 

@@ -7,10 +7,12 @@ each answer came from, warn when the data is stale, and decline what it can't an
 Code: `app/chatbot.py` (tools, system prompt, loop, limits), used by `app/streamlit_app.py` (chat box,
 trace expander, sign-in) and `evals/run_evals.py` (evaluation).
 
-**Provider:** Groq free tier, model `llama-3.3-70b-versatile` (supports tool use). No payment card on the
-account, so there is nothing to charge; when the free limit is used up, Groq returns a rate-limit error and
-the site shows a friendly message. Groq's free tier may log prompts, so the chatbot only ever sends public
-football data and my questions.
+**Provider:** OpenRouter free models (`openrouter/free`, which picks a free model that supports tool
+calling; the trace shows which model really answered). No credit on the account and no payment card, so
+there is nothing to charge; when the free limit is used up, OpenRouter returns a rate-limit error and the
+site shows a friendly message. Free models on OpenRouter may log prompts and use them for training, so the
+chatbot only ever sends public football data and my questions. (Groq was my first choice, but its sign-up
+failed for me; the code still works with `GROQ_API_KEY` as a fallback.)
 
 ## The five tools
 
@@ -39,7 +41,7 @@ tools; the chatbot should say it can't answer those, and the evaluation shows wh
 | 4 | Read only, never change data | **Database** | Every tool connects as `app_reader`, which has only `SELECT` (db/roles.sql). |
 | 5 | The model can't run its own SQL | **Code** | There is no SQL tool. Each tool's SQL is fixed in `app/chatbot.py`; the model can only fill validated parameters, passed with `%s`. |
 | 6 | Inputs in range, small results | **Code** | `_int_arg`, `_season_arg`, `_text_arg` reject bad arguments (e.g. `last_days=999`, `season=2022`) and send the error back to the model; `MAX_ROWS = 50`. |
-| 7 | Limits on cost and abuse | **Code** + provider | `MAX_TOKENS = 700` per response, `MAX_STEPS = 5` tool rounds, `MAX_QUESTION_CHARS = 1000`, `MAX_MESSAGES_PER_SESSION = 20`. Rate-limit and daily-limit errors show a friendly message. Free tier without a card = hard spending cap of $0. |
+| 7 | Limits on cost and abuse | **Code** + provider | `MAX_TOKENS = 700` per response, `MAX_STEPS = 5` tool rounds, `MAX_QUESTION_CHARS = 1000`, `MAX_MESSAGES_PER_SESSION = 20`. Rate-limit and daily-limit errors show a friendly message. Free models without credit or card = hard spending cap of $0. |
 | 8 | Only signed-in users can use the chatbot | **Code** | `signed_in()` in `app/streamlit_app.py`: password from `APP_PASSWORD` (Render environment, never in the repo), compared with `hmac.compare_digest`. Signed-out visitors see only the data views. |
 
 ### The "never" list

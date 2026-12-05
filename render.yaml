@@ -16,7 +16,7 @@ services:
         value: "24"
       - key: APP_DATABASE_URL
         sync: false
-      - key: GROQ_API_KEY
+      - key: OPENROUTER_API_KEY
         sync: false
       - key: APP_PASSWORD
         sync: false

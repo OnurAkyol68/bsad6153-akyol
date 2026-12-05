@@ -7,7 +7,7 @@ myself, without AI.*
 ## How I ran it
 
 - Runner: `python evals/run_evals.py` (calls `chatbot.ask()`, the same function as the website).
-- Date of the run: ____ · Model: `llama-3.3-70b-versatile` on the Groq free tier · Questions: 19 (Q01&ndash;Q19).
+- Date of the run: ____ · Model: OpenRouter free models via `openrouter/free` (actual models in the `model` column) · Questions: 19 (Q01&ndash;Q19).
 - Results file: `evals/results/m5.csv`, with my columns `grade` and `grade_reason`.
 - Grades: `correct`, `partial`, `wrong`, `declined_correctly`, `should_have_declined`, `declined_wrongly`.
 
@@ -39,14 +39,15 @@ Answerable questions it wrongly declined: ___.
 
 | | Value |
 |---|---|
-| Cost I paid | $0 (free tier, no payment card) |
+| Cost I paid | $0 (free models, no credit, no payment card) |
 | Average tokens per question | ___ in / ___ out |
 | Average paid-equivalent cost per question | $___ |
 | Maximum paid-equivalent cost per question | $___ (Q__) |
 | Average response time | ___ s (maximum ___ s, Q__) |
 
-Paid-equivalent price: Groq on-demand price for `llama-3.3-70b-versatile`, $0.59 per million input tokens
-and $0.79 per million output tokens ([groq.com/pricing](https://groq.com/pricing), checked ____).
+Paid-equivalent price: Claude Haiku 5.5, $0.10 per million input tokens and $0.50 per million output tokens
+([Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked ____), the paid model
+from my Implementation Brief.
 
 ## The three most instructive failures
 
@@ -78,9 +79,7 @@ Cause is one of: wrong tool, bad parameter, a bug in a tool, the model misreadin
 From my usage log I make about ___ decisions per week and ask about ___ questions per decision, so about
 ___ questions per month.
 
-- Free tier: **$0 per month** (as long as I stay under Groq's free limits).
-- Same tokens on a paid model: ___ questions &times; $___ per question = **$___ per month** on Groq's paid tier
-  for `llama-3.3-70b-versatile`. *(Optional comparison: on Claude Haiku 5.5, $0.10 / $0.50 per million
-  tokens, it would be $___.)*
+- Free models: **$0 per month** (as long as I stay under OpenRouter's free daily limit).
+- Same tokens on a paid model: ___ questions &times; $___ per question = **$___ per month** on Claude Haiku 5.5.
 
 I updated this estimate in my Implementation Brief (section 4).
