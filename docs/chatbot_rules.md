@@ -7,8 +7,9 @@ each answer came from, warn when the data is stale, and decline what it can't an
 Code: `app/chatbot.py` (tools, system prompt, loop, limits), used by `app/streamlit_app.py` (chat box,
 trace expander, sign-in) and `evals/run_evals.py` (evaluation).
 
-**Provider:** OpenRouter free models (`openrouter/free`, which picks a free model that supports tool
-calling; the trace shows which model really answered). No credit on the account and no payment card, so
+**Provider:** OpenRouter, free model `nvidia/nemotron-3-ultra-550b-a55b:free` (supports tool calling; the
+trace shows which model really answered). I first tried the router `openrouter/free`, but it sent each call
+to a different small model (e.g. a 1.7B model), so I fixed one model to make evaluation runs comparable. No credit on the account and no payment card, so
 there is nothing to charge; when the free limit is used up, OpenRouter returns a rate-limit error and the
 site shows a friendly message. Free models on OpenRouter may log prompts and use them for training, so the
 chatbot only ever sends public football data and my questions. (Groq was my first choice, but its sign-up

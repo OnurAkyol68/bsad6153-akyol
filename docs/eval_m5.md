@@ -7,7 +7,7 @@ myself, without AI.*
 ## How I ran it
 
 - Runner: `python evals/run_evals.py` (calls `chatbot.ask()`, the same function as the website).
-- Date of the run: ____ · Model: OpenRouter free models via `openrouter/free` (actual models in the `model` column) · Questions: 19 (Q01&ndash;Q19).
+- Date of the run: ____ · Model: `nvidia/nemotron-3-ultra-550b-a55b:free` on OpenRouter (actual model per row in the `model` column) · Questions: 19 (Q01&ndash;Q19).
 - Results file: `evals/results/m5.csv`, with my columns `grade` and `grade_reason`.
 - Grades: `correct`, `partial`, `wrong`, `declined_correctly`, `should_have_declined`, `declined_wrongly`.
 

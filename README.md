@@ -191,7 +191,7 @@ python evals/run_evals.py                                                     # 
 ```
 
 Below the data views, signed-in users (password in `APP_PASSWORD`) can ask the **Assistant**. It uses the
-OpenRouter free models (`OPENROUTER_API_KEY`, model `openrouter/free`) with five narrow tools in `app/chatbot.py`,
+OpenRouter free models (`OPENROUTER_API_KEY`, model `nvidia/nemotron-3-ultra-550b-a55b:free`) with five narrow tools in `app/chatbot.py`,
 each a fixed, parameterized query as `app_reader`. Every answer starts with a stale-data warning when the last
 sync is older than 24 hours and ends with a Sources block (tools, parameters, record IDs), both written by code.
 Under each answer, a **Trace** expander shows the tool calls, arguments, row counts, tokens, cost and response time.

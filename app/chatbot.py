@@ -39,9 +39,10 @@ if os.environ.get("OPENROUTER_API_KEY") or not os.environ.get("GROQ_API_KEY"):
     PROVIDER = "openrouter"
     BASE_URL = "https://openrouter.ai/api/v1"
     API_KEY_NAME = "OPENROUTER_API_KEY"
-    # "openrouter/free" picks a free model that supports the features the request needs (tool calling).
+    # One fixed free model with tool calling, so evaluation runs are comparable. (The router
+    # "openrouter/free" picked a different small model for each call in my first test.)
     # The model that actually answered is recorded in the trace.
-    MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
+    MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
 else:
     PROVIDER = "groq"
     BASE_URL = "https://api.groq.com/openai/v1"
