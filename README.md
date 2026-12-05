@@ -2,7 +2,7 @@
 
 **Student:** Onur Akyol
 **My decision:** Which Bundesliga players to line up, buy, and sell in my Kickbase team before each matchday.
-**Website:** &lt;your domain, from Week 4&gt;
+**Website:** https://bsad6153-project-rd5r.onrender.com (Render free tier: the first visit after a quiet period takes about a minute while the site wakes up). Own domain: pending.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
@@ -61,7 +61,7 @@ every command before you approve it, and keep auto-approve off.
 | `DATABASE_URL` (owner) | `.env` | **never** | Actions secret |
 | `APP_DATABASE_URL` (read-only) | `.env` | environment setting | if your checks need it |
 | `AGENT_DATABASE_URL` | `.env` | environment setting | no |
-| LLM key, `APP_PASSWORD` | `.env` | environment setting | no |
+| LLM key (`OPENROUTER_API_KEY`), `APP_PASSWORD` | `.env` | environment setting | no |
 | Data API key | `.env` | no | Actions secret |
 
 `.env.example` lists the names only. If a secret ever leaks, revoke or rotate it first, then tell the instructor.
@@ -162,6 +162,41 @@ Friday to Sunday and OpenLigaDB updates results within hours, so 6 hours keeps m
 day behind, which is enough for lineup decisions before the next matchday. A run sends about 36 requests,
 far below OpenLigaDB's limit of 60 per minute, and 4 runs a day is the kind of sparing use its terms ask for.
 `DATABASE_URL` reaches the job as a GitHub Actions secret; OpenLigaDB needs no API key.
+
+### The website (Week 4)
+
+```
+streamlit run app/streamlit_app.py      # opens the site at http://localhost:8501
+```
+
+The site (`app/streamlit_app.py`) connects only as the read-only `app_reader` role through
+`APP_DATABASE_URL`. It shows:
+
+- a **freshness banner** with the time of the last successful sync from `sync_runs` (warning after 24 hours),
+- **Players in form:** top scorers in the last N days, filterable by team (Q1 in `db/queries.sql`),
+- **Teams in form:** points and goals in the last N days (Q2),
+- **Next matchday:** each fixture with both teams' table positions (Q3),
+- **League table** for 2026/27 with points behind the leader (Q5).
+
+The form window (7 to 120 days) and the team are chosen in the sidebar and go into SQL as parameters.
+Results are cached for 10 minutes (`st.cache_data(ttl=600)`). Why 10 minutes: the sync runs every 6 hours, so a new sync shows up on the site at most 10 minutes later. A TTL near 6 hours could show data up to 12 hours old and hide a fresh result after a matchday; a TTL of a few seconds would send the same queries to Supabase on every click without any benefit, because the data only changes 4 times a day. Visitors only
+see short, friendly messages when the database is missing, asleep, or a query fails. Details and reasons are in
+`docs/app_spec.md`.
+
+### The chatbot (Week 5)
+
+```
+python app/chatbot.py "Who has scored the most goals in the last 30 days?"   # one question in the terminal
+python evals/run_evals.py                                                     # all golden questions -> evals/results/m5.csv
+```
+
+Below the data views, signed-in users (password in `APP_PASSWORD`) can ask the **Assistant**. It uses the
+OpenRouter free models (`OPENROUTER_API_KEY`, model `nvidia/nemotron-3-ultra-550b-a55b:free`) with five narrow tools in `app/chatbot.py`,
+each a fixed, parameterized query as `app_reader`. Every answer starts with a stale-data warning when the last
+sync is older than 24 hours and ends with a Sources block (tools, parameters, record IDs), both written by code.
+Under each answer, a **Trace** expander shows the tool calls, arguments, row counts, tokens, cost and response time.
+Limits in code: 700 tokens per response, 5 tool rounds, 1,000 characters per question, 20 questions per session.
+Rules and break-it tests: `docs/chatbot_rules.md`. Evaluation: `docs/eval_m5.md`.
 
 ## Credits
 
