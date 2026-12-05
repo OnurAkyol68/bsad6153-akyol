@@ -18,6 +18,8 @@ import psycopg
 import streamlit as st
 from dotenv import load_dotenv
 
+import chatbot  # app/chatbot.py: the same function the evaluation runner calls
+
 # Locally, secrets come from .env. On Render they come from the service's environment settings.
 load_dotenv()
 
@@ -208,7 +210,7 @@ def signed_in():
         return True
     expected = os.environ.get("APP_PASSWORD", "")
     if not expected:
-        st.info("The assistant is not available yet (coming in Week 5).")
+        st.info("The assistant is not available: the site owner has not set a password yet.")
         return False
     with st.form("sign_in"):
         attempt = st.text_input("Password", type="password")
@@ -220,6 +222,64 @@ def signed_in():
             else:
                 st.error("That password is incorrect.")
     return False
+
+
+# ---------------------------------------------------------------- chatbot (Week 5)
+
+def show_trace(trace):
+    """The 'show your work' expander under every answer: tools, arguments, rows, tokens, cost, time."""
+    with st.expander("Trace: how this answer was made"):
+        st.markdown(
+            f"**Model:** `{trace['model']}` · **Steps:** {trace['steps']} · "
+            f"**Tokens:** {trace['input_tokens']} in / {trace['output_tokens']} out · "
+            f"**Cost:** ${trace['cost_usd']:.4f} (free tier; on the paid tier "
+            f"${trace['paid_equivalent_cost_usd']:.4f}) · **Response time:** {trace['seconds']:.1f} s"
+        )
+        if not trace["tool_calls"]:
+            st.write("No tool was called.")
+        for i, call in enumerate(trace["tool_calls"], start=1):
+            status = f"error: {call['error']}" if call["error"] else f"{call['rows']} rows"
+            st.markdown(f"**{i}. `{call['tool']}`** → {status}")
+            st.json({"arguments": call["arguments"], "record_ids": call["ids"]}, expanded=False)
+        if trace.get("provider_error"):
+            st.write(f"Provider error: {trace['provider_error']}")
+
+
+def chat_panel():
+    history = st.session_state.setdefault("chat", [])   # [{'role', 'content', 'trace'?}]
+    for msg in history:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if msg.get("trace"):
+                show_trace(msg["trace"])
+
+    asked = sum(1 for m in history if m["role"] == "user")
+    st.caption(f"Questions this session: {asked} of {chatbot.MAX_MESSAGES_PER_SESSION} · "
+               f"max {chatbot.MAX_QUESTION_CHARS} characters per question")
+    if asked >= chatbot.MAX_MESSAGES_PER_SESSION:
+        st.info(f"You've reached the limit of {chatbot.MAX_MESSAGES_PER_SESSION} questions for this session. "
+                "Sign out and in again to start a new session.")
+        return
+
+    question = st.chat_input("Ask about goals, results, or the table", max_chars=chatbot.MAX_QUESTION_CHARS)
+    if not question:
+        return
+    with st.chat_message("user"):
+        st.markdown(question)
+    # Earlier turns go along as plain text (the model's own text, without warnings and sources).
+    earlier = [{"role": m["role"], "content": m.get("model_text", m["content"])} for m in history]
+    with st.chat_message("assistant"):
+        with st.spinner("Looking it up in the database..."):
+            try:
+                result = chatbot.ask(question, history=earlier)
+            except chatbot.ChatLimitError as e:
+                st.warning(str(e))
+                return   # nothing is saved, so a failed question doesn't count against the limit
+        st.markdown(result["answer"])
+        show_trace(result["trace"])
+    history.append({"role": "user", "content": question})
+    history.append({"role": "assistant", "content": result["answer"],
+                    "model_text": result["model_text"], "trace": result["trace"]})
 
 
 # ---------------------------------------------------------------- page
@@ -286,8 +346,12 @@ with tab_table:
     show_view(TABLE_SQL, (CURRENT_SEASON,), empty_message="The table is not available yet.")
 
 st.header("Assistant")
+st.caption(
+    "Ask a question about Bundesliga goals, results, or the table. The assistant answers only from this "
+    "site's database, shows its sources, and says when it can't answer. Only signed-in users can use it."
+)
 if signed_in():
-    st.write("The Week 5 chatbot goes here, and the Week 6 agent after it.")
+    chat_panel()
     if st.button("Sign out"):
         st.session_state["signed_in"] = False
         st.rerun()

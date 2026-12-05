@@ -7,6 +7,7 @@ How you prove your system gives correct answers.
 | 3 | `golden_questions.csv` | 15+ questions with columns `id, question, category, reference_sql, correct_behavior, source` |
 | 3 | `check_reference.py` | Runs every reference query as `app_reader` and confirms each one succeeds |
 | 5 | `run_evals.py` | Asks your chatbot every golden question; records answer, tool calls, tokens, cost, time, and the reference result |
-| 5&ndash;7 | `results/weekN.csv` | One results file per evaluation run, graded by you |
+| 5 | `grade.py` | Shows each answer next to the reference result in the terminal and saves the grade I type (no AI) |
+| 5&ndash;7 | `results/m5.csv` (then m6, m7) | One results file per evaluation run, graded by me |
 
 Reference answers are SQL, not fixed values, because your data keeps syncing.
