@@ -19,8 +19,8 @@ myself, without AI (`python evals/grade.py`). The numbers come from `evals/resul
 
 I planned to check Q07 a second way, by asking it on the website and comparing the trace with `tool_calls`,
 but OpenRouter's free daily limit was used up by then (the site showed the friendly limit message). The CSV row
-for Q07 shows `get_matches(team='Gladbach', status='upcoming')` and `get_team_ranking`, which is what I
-saw in the trace when I asked similar questions earlier.
+for Q07 shows the tool calls `get_matches(team='Gladbach', status='upcoming', limit=5)` and
+`get_team_ranking(season=2026)`, which fit the question.
 
 ## Results
 
