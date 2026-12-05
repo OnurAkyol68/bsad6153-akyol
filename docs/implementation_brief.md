@@ -24,7 +24,8 @@ Before each Bundesliga matchday I decide which players to line up in my Kickbase
 ## 4. Early cost estimate
 **Assumptions:** 10 decisions/week × 3 questions ≈ 130 questions/month, plus ~100 eval questions and ~5 agent runs. One question ≈ 3 API calls, ~12,000 input and 1,200 output tokens.
 **Prices** ([Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), checked 18 Nov 2026): Claude Haiku 5.5 $0.10 / $0.50 per million input/output tokens; Claude Sonnet 5.5 $2 / $10. That is ~$0.002 (Haiku) or ~$0.04 (Sonnet) per question, so **under $1/month with Haiku, ~$9 with Sonnet**. I start with Haiku. Hosting: $0.
-**Hard cap:** **$20 prepaid API credit, auto-reload off**; the chatbot is behind a password, max 30 questions/day.
+**Update Milestone 5 (measured):** I use OpenRouter's free model Nemotron 3 Ultra (no credit, no card), so the real cost is **$0**. Measured on my 19 golden questions: 5,113 input and 489 output tokens per question on average, which would be **$0.00076 per question on Claude Haiku 5.5**, about **$0.03 per month** for ~26 questions plus one evaluation run (details in [`eval_m5.md`](eval_m5.md)).
+**Hard cap:** **$20 prepaid API credit, auto-reload off** (from Milestone 5 replaced by a free model with no credit and no card, so the cap is $0); the chatbot is behind a password, max 30 questions/day.
 **At the cap:** the API refuses the call and the app shows "Chatbot paused: budget reached. The data views still work." The dashboard needs no LLM, so the main value stays.
 
 ## 5. My stack
