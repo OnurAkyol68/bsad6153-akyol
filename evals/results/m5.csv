@@ -73,7 +73,7 @@ Q03,How strong are the opponents on the next matchday?,compare,"Lists every matc
 12 | 2026-12-05 15:30:00 | Union Berlin | 17 | 7 | HSV | 14 | 13 | -3
 12 | 2026-12-05 18:30:00 | Frankfurt | 7 | 16 | Bremen | 6 | 19 | -1
 12 | 2026-12-06 15:30:00 | S04 | 16 | 7 | Dortmund | 1 | 24 | -15
-12 | 2026-12-06 17:30:00 | Elversberg | 13 | 13 | Stuttgart | 9 | 14 | -4",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,correct,"answer cut off by max_tokens, no matches listed although tool returned all 9"
+12 | 2026-12-06 17:30:00 | Elversberg | 13 | 13 | Stuttgart | 9 | 14 | -4",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,wrong,"answer cut off by max_tokens, no matches listed although tool returned all 9"
 Q04,"Have Upamecano, Burkardt, Nmecha, Caci, Mwene, Khedira or Poreba scored this season?",lookup,"Lists each of these players' goals with matchday, match and minute; players with no goals are named as having none (not as unknown)","**2026/27 season (so far):**
 
 | Player | Goals | Details |

@@ -14,8 +14,13 @@ myself, without AI (`python evals/grade.py`). The numbers come from `evals/resul
 
 | Row | What I checked | Matches? |
 |---|---|---|
-| Q__ | I ran its reference SQL in the Supabase SQL editor and compared it with `reference_result` | |
-| Q__ | I asked the same question on the website and compared the trace with `tool_calls` and tokens | |
+| Q12 | I ran its reference SQL in the Supabase SQL editor and compared it with `reference_result` | Yes: Dortmund 24, Bayern 23, Freiburg 23, Leipzig 22, Leverkusen 22, same games played and goals |
+| Q07 | I ran its reference SQL in the Supabase SQL editor and compared it with `reference_result` ([screenshot](evidence/m5_handcheck_Q07_supabase.png)) | Yes: matchday 12, Sat 5 Dec 15:30, Leverkusen vs Gladbach, opponent 5th with 22 points |
+
+I planned to check Q07 a second way, by asking it on the website and comparing the trace with `tool_calls`,
+but OpenRouter's free daily limit was used up by then (the site showed the friendly limit message). The CSV row
+for Q07 shows `get_matches(team='Gladbach', status='upcoming')` and `get_team_ranking`, which is what I
+saw in the trace when I asked similar questions earlier.
 
 ## Results
 
