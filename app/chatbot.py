@@ -239,11 +239,12 @@ def get_player_goals(player_names, season=None, last_days=None):
                 """
                 select g.goal_id, m.match_id, m.season, m.matchday,
                        home.short_name || ' - ' || away.short_name as match,
-                       g.minute, g.is_penalty
+                       scorer.short_name as team, g.minute, g.is_penalty
                 from goals g
                 join matches m on m.match_id = g.match_id
                 join teams home on home.team_id = m.home_team_id
                 join teams away on away.team_id = m.away_team_id
+                left join teams scorer on scorer.team_id = g.scoring_team_id
                 where g.player_id = %s and not g.is_own_goal
                   and (%s::int is null or m.season = %s::int)
                   and (%s::int is null or m.kickoff_at >= now() - make_interval(days => %s::int))
@@ -251,7 +252,21 @@ def get_player_goals(player_names, season=None, last_days=None):
                 """,
                 (p["player_id"], season, season, last_days, last_days),
             )
+            # The player's current team = the team of his latest goal in the data (any season), so the
+            # model never has to guess it (agent run 5 put Burkardt at his old club Mainz).
+            latest = _query(
+                """
+                select t.short_name as team
+                from goals g
+                join matches m on m.match_id = g.match_id
+                join teams t on t.team_id = g.scoring_team_id
+                where g.player_id = %s and not g.is_own_goal
+                order by m.kickoff_at desc limit 1
+                """,
+                (p["player_id"],),
+            )
             entry = {"searched_name": name, "found": True, "player": p["short_name"],
+                     "team": latest[0]["team"] if latest else None,
                      "player_id": p["player_id"], "goals": len(goals),
                      "goals_by_season": {s: sum(1 for g in goals if g["season"] == s) for s in SEASONS}}
             if last_days is not None:
@@ -403,7 +418,8 @@ TOOLS = [
         "description": ("Every goal of one or more named players: season, matchday, match, minute, penalty, "
                         "plus goals per season. Says clearly when a player has no goals. Use it for 'has X "
                         "scored', 'is X scoring more than last season', or anything about specific players. "
-                        "Use last_days=30 for 'goals in the last 30 days'."),
+                        "Use last_days=30 for 'goals in the last 30 days'. Returns each player's current team "
+                        "(team of his latest goal)."),
         "parameters": {"type": "object", "properties": {
             "player_names": {"type": "array", "items": {"type": "string"},
                              "description": "1 to 10 player last names, e.g. ['Burkardt', 'Caci']."},

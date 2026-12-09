@@ -77,6 +77,7 @@ How to work:
    last_days=30; never count goals yourself from a list without that filter.
 3. Check each candidate's next opponent in the next-matchday fixtures (table positions). Prefer players
    whose team plays a weaker opponent. Use get_team_ranking(last_days=30) only if you need team form.
+   Take each player's team only from the tool result's 'team' field, never from your own knowledge.
 4. Do not repeat a tool call with the same arguments. Use as few steps as you can (you have at most 8).
    Do not call get_top_scorers when the user only asks about named players.
 5. Call save_proposal once. In content, give each pick as: player (team), goals in the last 30 days, next
