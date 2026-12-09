@@ -209,8 +209,12 @@ def get_top_scorers(season=None, last_days=None, team=None, penalties_only=False
             "ids": {"player_id": [r["player_id"] for r in rows], "goal_id": goal_ids}}
 
 
-def get_player_goals(player_names, season=None):
-    """Every goal of one or more named players (up to 10), or that they have none."""
+def get_player_goals(player_names, season=None, last_days=None):
+    """Every goal of one or more named players (up to 10), or that they have none.
+
+    last_days: only goals in matches of the last N days (added in Week 6: in agent run 3 the model
+    counted "goals in the last 30 days" itself from the unfiltered list and got it wrong).
+    """
     if isinstance(player_names, str):
         player_names = [player_names]
     if not isinstance(player_names, list) or not 1 <= len(player_names) <= 10:
@@ -219,6 +223,7 @@ def get_player_goals(player_names, season=None):
     if any(not n or len(n) < 3 for n in names):
         raise ToolInputError("each player name needs at least 3 characters")
     season = None if season is None else _season_arg(season)
+    last_days = None if last_days is None else _int_arg(last_days, "last_days", 1, 365)
     rows, per_player, ids = [], [], {"player_id": [], "goal_id": []}
     for name in names:
         players = _query(
@@ -241,13 +246,18 @@ def get_player_goals(player_names, season=None):
                 join teams away on away.team_id = m.away_team_id
                 where g.player_id = %s and not g.is_own_goal
                   and (%s::int is null or m.season = %s::int)
+                  and (%s::int is null or m.kickoff_at >= now() - make_interval(days => %s::int))
                 order by m.kickoff_at
                 """,
-                (p["player_id"], season, season),
+                (p["player_id"], season, season, last_days, last_days),
             )
-            per_player.append({"searched_name": name, "found": True, "player": p["short_name"],
-                               "player_id": p["player_id"], "goals": len(goals),
-                               "goals_by_season": {s: sum(1 for g in goals if g["season"] == s) for s in SEASONS}})
+            entry = {"searched_name": name, "found": True, "player": p["short_name"],
+                     "player_id": p["player_id"], "goals": len(goals),
+                     "goals_by_season": {s: sum(1 for g in goals if g["season"] == s) for s in SEASONS}}
+            if last_days is not None:
+                entry["window"] = f"last {last_days} days"
+                entry["goals_in_window"] = len(goals)
+            per_player.append(entry)
             ids["player_id"].append(p["player_id"])
             for g in goals:
                 rows.append({"player": p["short_name"], **g})
@@ -392,12 +402,16 @@ TOOLS = [
         "name": "get_player_goals",
         "description": ("Every goal of one or more named players: season, matchday, match, minute, penalty, "
                         "plus goals per season. Says clearly when a player has no goals. Use it for 'has X "
-                        "scored', 'is X scoring more than last season', or anything about specific players."),
+                        "scored', 'is X scoring more than last season', or anything about specific players. "
+                        "Use last_days=30 for 'goals in the last 30 days'."),
         "parameters": {"type": "object", "properties": {
             "player_names": {"type": "array", "items": {"type": "string"},
                              "description": "1 to 10 player last names, e.g. ['Burkardt', 'Caci']."},
             "season": {"type": "integer", "enum": list(SEASONS),
                        "description": "Optional. Leave out to get both seasons."},
+            "last_days": {"type": "integer",
+                          "description": "Optional: only goals in matches of the last N days, 1 to 365. "
+                                         "Use 30 for current form."},
         }, "required": ["player_names"], "additionalProperties": False}}},
     {"type": "function", "function": {
         "name": "get_team_ranking",

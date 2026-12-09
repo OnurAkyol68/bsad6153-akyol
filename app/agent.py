@@ -72,7 +72,9 @@ or rejects it; you never act in Kickbase.
 How to work:
 1. Find the next matchday first (get_matches with next_matchday_only=true). If there is none, do not save a
    proposal: answer in one sentence that there is no upcoming matchday.
-2. Find players in form: get_top_scorers(last_days=30), or get_player_goals for players the user names.
+2. Find players in form: get_top_scorers(last_days=30), or get_player_goals(player_names=[...], last_days=30)
+   for players the user names. Take every "goals in the last 30 days" number from a tool that was called with
+   last_days=30; never count goals yourself from a list without that filter.
 3. Check each candidate's next opponent in the next-matchday fixtures (table positions). Prefer players
    whose team plays a weaker opponent. Use get_team_ranking(last_days=30) only if you need team form.
 4. Do not repeat a tool call with the same arguments. Use as few steps as you can (you have at most 8).
