@@ -2,6 +2,7 @@
 
     python evals/run_evals.py              # all questions
     python evals/run_evals.py Q01 Q10      # only these ids (results are merged into the same file)
+    EVAL_RESULTS=m6_golden.csv python evals/run_evals.py   # Milestone 6 re-run, into another file
 
 For each question in evals/golden_questions.csv it:
   1. calls chatbot.ask(), the same function the website uses (not the web page),
@@ -35,7 +36,7 @@ import chatbot  # noqa: E402  (app/chatbot.py)
 load_dotenv(ROOT / ".env")
 
 GOLDEN = ROOT / "evals" / "golden_questions.csv"
-OUT = ROOT / "evals" / "results" / "m5.csv"
+OUT = ROOT / "evals" / "results" / os.environ.get("EVAL_RESULTS", "m5.csv")
 PAUSE_SECONDS = 5          # between questions: stay under the free tier's tokens-per-minute limit
 MAX_RETRIES = 4
 RETRY_WAIT_SECONDS = 30    # doubled after each rate-limited attempt
