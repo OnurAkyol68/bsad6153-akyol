@@ -35,7 +35,7 @@ MAX_COST_USD = 0.10          # paid-equivalent cost per run (Claude Haiku 5.5 pr
 TIMEOUT_SECONDS = 120        # wall-clock time per run
 MAX_GOAL_CHARS = 500
 MAX_CONTENT_CHARS = 2000     # length of one proposal
-MAX_TOKENS = 900             # per model response
+MAX_TOKENS = 2500            # per model response; 900 was too small: in run 1 a reasoning model used all 900 tokens and returned nothing (docs/agent_traces.md)
 
 # Which table holds each kind of ID the agent may cite. Fixed here, never taken from the model.
 EVIDENCE_TABLES = {
@@ -252,7 +252,13 @@ def run_agent(goal, on_step=None):
             calls = message.tool_calls or []
             log({"type": "model", "call": model_calls, "model": response.model, "tokens_in": t_in,
                  "tokens_out": t_out, "text": (message.content or "")[:1000],
-                 "wants": [c.function.name for c in calls]})
+                 "wants": [c.function.name for c in calls],
+                 "finish_reason": response.choices[0].finish_reason})
+            if response.choices[0].finish_reason == "length":
+                log({"type": "error", "detail": f"response cut off at max_tokens ({MAX_TOKENS})"})
+                status = "failed"
+                final_text = "The model's answer was cut off by the token limit."
+                break
 
             if not calls:
                 final_text = (message.content or "").strip() or "The agent stopped without an answer."
