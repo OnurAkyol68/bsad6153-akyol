@@ -49,7 +49,7 @@ else:
     API_KEY_NAME = "GROQ_API_KEY"
     MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
 
-MAX_TOKENS = 700                 # cap on each model response
+MAX_TOKENS = 1500                # cap on each model response; 700 cut off Q03 and Q19 in Milestone 5 (reasoning tokens count too)
 MAX_STEPS = 5                    # tool rounds per question; the loop stops here whatever the model wants
 MAX_ROWS = 50                    # cap on rows any tool may return
 MAX_QUESTION_CHARS = 1000        # longer questions are rejected before any API call
