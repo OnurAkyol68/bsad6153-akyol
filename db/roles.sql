@@ -47,3 +47,7 @@ revoke create on schema public from agent_writer;
 -- Week 6: the one write the website may do, and only on the three review columns.
 grant select on agent_runs, agent_proposals to app_reader;
 grant update (status, reviewed_at, reviewer_note) on agent_proposals to app_reader;
+
+-- Supabase also grants new public tables to its API roles (anon, authenticated). My app and agent
+-- never use those keys, so close that door for the agent tables (RLS stays off, like my other tables).
+revoke all on agent_runs, agent_proposals from anon, authenticated;

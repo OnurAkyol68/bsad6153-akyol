@@ -61,4 +61,33 @@ which is why the limits above and the evidence check in code exist.
 
 ## Proof: what the two roles may not do
 
-<!-- filled in after running scripts/prove_roles.py -->
+Each test runs in its own transaction and is rolled back. Command: `python scripts/prove_roles.py`
+(connects with AGENT_DATABASE_URL and APP_DATABASE_URL).
+
+```text
+[agent_writer] delete from a data table
+  begin; delete from goals where goal_id = (select min(goal_id) from goals) ; rollback;
+  -> FAILED as expected: 42501 permission denied for table goals
+
+[agent_writer] approve a proposal by updating it
+  begin; update agent_proposals set status = 'accepted' where proposal_id = (select min(proposal_id) from agent_proposals) ; rollback;
+  -> FAILED as expected: 42501 permission denied for table agent_proposals
+
+[agent_writer] insert a proposal that is already accepted
+  begin; insert into agent_proposals (run_id, content, evidence, status) values ((select max(run_id) from agent_runs), 'test', '{}'::jsonb, 'accepted') ; rollback;
+  -> FAILED as expected: 42501 permission denied for table agent_proposals
+
+[app_reader] change a proposal's content
+  begin; update agent_proposals set content = 'changed by the app' where proposal_id = (select min(proposal_id) from agent_proposals) ; rollback;
+  -> FAILED as expected: 42501 permission denied for table agent_proposals
+```
+
+| Test | Role | Result | Why it fails |
+|---|---|---|---|
+| DELETE on a data table (goals) | agent_writer | permission denied (42501) | agent_writer only has SELECT on the data tables |
+| UPDATE a proposal to accepted | agent_writer | permission denied (42501) | agent_writer has no UPDATE on agent_proposals at all |
+| INSERT a proposal with status = 'accepted' | agent_writer | permission denied (42501) | agent_writer may insert only run_id, content and evidence; status always takes its default 'pending' |
+| UPDATE a proposal's content | app_reader | permission denied (42501) | app_reader may update only status, reviewed_at and reviewer_note |
+
+I also revoked all privileges on the two agent tables from Supabase's API roles anon and authenticated
+(RLS stays off, like on my other tables, because my app and agent use their own Postgres roles).
