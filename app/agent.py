@@ -20,6 +20,7 @@ Rules enforced by code, not by the prompt:
 
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime
@@ -35,7 +36,8 @@ MAX_COST_USD = 0.10          # paid-equivalent cost per run (Claude Haiku 5.5 pr
 TIMEOUT_SECONDS = 120        # wall-clock time per run
 MAX_GOAL_CHARS = 500
 MAX_CONTENT_CHARS = 2000     # length of one proposal
-MAX_TOKENS = 2500            # per model response; 900 was too small: in run 1 a reasoning model used all 900 tokens and returned nothing (docs/agent_traces.md)
+MAX_TOKENS = 4000            # per model response; 900 was too small: in run 1 a reasoning model used all 900 tokens and returned nothing (docs/agent_traces.md)
+                             # 2500 still cut off run 8 (A1): the reasoning model thinks for 80+ s; the cost limit still caps the run
 
 # Which table holds each kind of ID the agent may cite. Fixed here, never taken from the model.
 EVIDENCE_TABLES = {
@@ -44,6 +46,12 @@ EVIDENCE_TABLES = {
     "player_id": ("players", "player_id"),
     "team_id": ("teams", "team_id"),
 }
+
+# Facts my data does not have. A proposal that mentions them answered beyond the data (run 9: "Signal Iduna
+# Park", earlier runs: "striker", "goalkeeper"). Checked in code before saving; the injury reminder is allowed.
+BANNED_WORDS = re.compile(r"\b(stadium|arena|park|striker|forward|goalkeeper|keeper|midfielder|defender|full-back|"
+                          r"fullback|winger|centre-back|center-back|injur\w*|market value|price)\b", re.I)
+REMINDER = "Check injuries and lineups in Ligainsider or the Kickbase app before you decide."
 
 SAVE_PROPOSAL_TOOL = {"type": "function", "function": {
     "name": "save_proposal",
@@ -83,7 +91,8 @@ How to work:
 5. Call save_proposal once. In content, give each pick as: player (team), goals in the last 30 days, next
    opponent and its table position, one sentence why. End with: "Check injuries and lineups in Ligainsider
    or the Kickbase app before you decide." In evidence, list the goal_ids, match_ids (the upcoming matches)
-   and player_ids you used, copied exactly from the tool results.
+   and player_ids you used, copied exactly from the tool results. Write each player's name exactly as the
+   tool returned it (e.g. 'P. Schick'). In evidence, cite only the goal_ids of the players you recommend.
 
 Rules:
 - Use ONLY tool results. Never use your own football knowledge, and never invent an ID, a number or a name.
@@ -159,6 +168,39 @@ def check_evidence(evidence, returned_ids):
                 problems.append(f"{key} {not_seen} exist but no tool returned them in this run")
     if total == 0:
         problems.append("evidence lists no IDs at all")
+    return problems
+
+
+def check_content(content, evidence):
+    """Rule enforced by code: the text says only what the data has, and names exactly the cited players.
+
+    Added after run 9, which wrote "Sven Michel" for the cited player S. Marino and named a stadium.
+    Returns a list of problems (empty = fine). Call it only after check_evidence passed.
+    """
+    problems = []
+    banned = sorted({m.group(0).lower() for m in BANNED_WORDS.finditer(content.replace(REMINDER, ""))})
+    if banned:
+        problems.append(f"mentions facts that are not in the data: {', '.join(banned)}")
+    goal_ids, player_ids = evidence.get("goal_id") or [], evidence.get("player_id") or []
+    if goal_ids and not player_ids:
+        problems.append("cite the player_id of every recommended player")
+    if not player_ids:
+        return problems
+    with _agent_conn() as conn:
+        names = dict(conn.execute("select player_id, short_name from players where player_id = any(%s)",
+                                  (player_ids,)).fetchall())
+        for pid in player_ids:
+            short_name = names.get(pid, "")
+            surname = short_name.split(". ")[-1]
+            if not surname or surname.lower() not in content.lower():
+                problems.append(f"player_id {pid} is {short_name}, but that name is not in the text")
+        if goal_ids:
+            owners = dict(conn.execute("select goal_id, player_id from goals where goal_id = any(%s)",
+                                       (goal_ids,)).fetchall())
+            others = sorted(g for g in goal_ids if owners.get(g) not in set(player_ids))
+            if others:
+                problems.append(f"goal_ids {others} belong to players you do not recommend; "
+                                "cite only the goals of your picks")
     return problems
 
 
@@ -330,6 +372,8 @@ def _handle_tool(name, arguments, run_id, tool_calls, returned_ids, log, proposa
         log({"type": "proposal_rejected", "reasons": [f"content must be text of 1 to {MAX_CONTENT_CHARS} characters"]})
         return json.dumps({"error": f"Rejected: content must be text of 1 to {MAX_CONTENT_CHARS} characters."})
     problems = check_evidence(evidence, returned_ids)
+    if not problems:
+        problems = check_content(content, evidence)
     if problems:
         log({"type": "proposal_rejected", "reasons": problems, "evidence": evidence})
         return json.dumps({"error": "Rejected by the evidence check: " + "; ".join(problems)
