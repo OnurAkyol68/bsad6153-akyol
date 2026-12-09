@@ -18,6 +18,7 @@ import psycopg
 import streamlit as st
 from dotenv import load_dotenv
 
+import agent    # app/agent.py: the Week 6 agent (writes only through agent_writer)
 import chatbot  # app/chatbot.py: the same function the evaluation runner calls
 
 # Locally, secrets come from .env. On Render they come from the service's environment settings.
@@ -282,6 +283,110 @@ def chat_panel():
                     "model_text": result["model_text"], "trace": result["trace"]})
 
 
+# ---------------------------------------------------------------- agent (Week 6)
+
+def _app_write(sql, params):
+    """The website's only write: the review columns of agent_proposals (app_reader may update nothing else)."""
+    with psycopg.connect(os.environ["APP_DATABASE_URL"], connect_timeout=10) as conn:
+        return conn.execute(sql, params).rowcount
+
+
+def _fresh_rows(sql, params=()):
+    """Uncached read for the proposals list, so a review shows up at once."""
+    with psycopg.connect(os.environ["APP_DATABASE_URL"], connect_timeout=10) as conn:
+        cur = conn.execute(sql, params)
+        columns = [d.name for d in cur.description]
+        return [dict(zip(columns, row)) for row in cur.fetchall()]
+
+
+def _step_line(step):
+    kind = step["type"]
+    if kind == "model":
+        wants = ", ".join(step["wants"]) or "final answer"
+        return f"{step['t']:.0f}s · model call {step['call']} → {wants} ({step['tokens_in']} in / {step['tokens_out']} out)"
+    if kind == "tool":
+        result = f"error: {step['error']}" if step.get("error") else f"{step.get('rows', 0)} rows"
+        return f"{step['t']:.0f}s · `{step['tool']}({step['arguments']})` → {result}"
+    if kind == "proposal_rejected":
+        return f"{step['t']:.0f}s · ❌ proposal rejected by the evidence check: {'; '.join(step['reasons'])}"
+    if kind == "proposal_saved":
+        return f"{step['t']:.0f}s · ✅ proposal {step['proposal_id']} saved as pending"
+    if kind == "limit":
+        return f"{step['t']:.0f}s · ⛔ stopped by the {step['limit']} limit: {step['detail']}"
+    if kind == "end":
+        return f"{step['t']:.0f}s · end: {step['status']}"
+    return f"{step.get('t', 0):.0f}s · {kind}: {step.get('detail') or step.get('reason', '')}"
+
+
+def agent_panel():
+    st.subheader("Lineup agent")
+    st.caption(
+        f"The agent reads the data with the chatbot's tools and saves one proposal for you to accept or reject. "
+        f"It can't change any data or approve its own proposal. Limits: {agent.MAX_STEPS} model calls, "
+        f"${agent.MAX_COST_USD:.2f} (paid-equivalent), {agent.TIMEOUT_SECONDS} s per run."
+    )
+    goal = st.text_area("Goal for the agent", max_chars=agent.MAX_GOAL_CHARS,
+                        value="Propose three in-form players for my lineup on the next matchday.")
+    if st.button("Run agent", type="primary"):
+        with st.status("Agent running...", expanded=True) as box:
+            try:
+                result = agent.run_agent(goal, on_step=lambda step: box.write(_step_line(step)))
+            except (agent.AgentLimitError, chatbot.ChatLimitError) as e:
+                box.update(label=str(e), state="error")
+            except (RuntimeError, psycopg.Error):
+                box.update(label="The agent couldn't start (database connection).", state="error")
+            else:
+                r = result["run"]
+                label = (f"Run {result['run_id']}: {result['status']} · {len(r['steps'])} steps · "
+                         f"{r['tokens_in']}/{r['tokens_out']} tokens · ${r['cost_usd']:.4f} paid-equivalent · "
+                         f"{r['seconds']:.0f} s")
+                box.update(label=label, state="complete" if result["status"] != "failed" else "error")
+                if result["final_text"]:
+                    box.write(f"**Agent:** {result['final_text']}")
+    proposals_list()
+
+
+def proposals_list():
+    st.markdown("**Proposals**")
+    try:
+        rows = _fresh_rows(
+            """select p.proposal_id, p.run_id, p.created_at, p.content, p.evidence, p.status,
+                      p.reviewed_at, p.reviewer_note, r.goal, r.steps, r.status as run_status,
+                      r.cost_usd, r.tokens_in, r.tokens_out
+               from agent_proposals p join agent_runs r on r.run_id = p.run_id
+               order by p.proposal_id desc limit 10""")
+    except (KeyError, psycopg.Error):
+        st.warning("The proposals can't be loaded right now.")
+        return
+    if not rows:
+        st.info("No proposals yet. Run the agent above.")
+    for p in rows:
+        icon = {"pending": "🟡", "accepted": "🟢", "rejected": "🔴"}[p["status"]]
+        with st.container(border=True):
+            st.markdown(f"{icon} **Proposal {p['proposal_id']}** · run {p['run_id']} · {p['status']} · "
+                        f"{p['created_at'].astimezone(chatbot._berlin()):%Y-%m-%d %H:%M} · goal: *{p['goal']}*")
+            st.markdown(p["content"])
+            with st.expander("Evidence (record IDs and tool calls)"):
+                st.json(p["evidence"], expanded=False)
+            with st.expander(f"Trace of run {p['run_id']} ({len(p['steps'])} steps, ${p['cost_usd']:.4f})"):
+                for step in p["steps"]:
+                    st.markdown("- " + _step_line(step))
+                st.json(p["steps"], expanded=False)
+            if p["status"] == "pending":
+                note = st.text_input("Note", key=f"note_{p['proposal_id']}")
+                col_a, col_r = st.columns(2)
+                for col, label, new_status in ((col_a, "Accept", "accepted"), (col_r, "Reject", "rejected")):
+                    if col.button(label, key=f"{new_status}_{p['proposal_id']}"):
+                        _app_write(
+                            "update agent_proposals set status = %s, reviewed_at = now(), reviewer_note = %s "
+                            "where proposal_id = %s and status = 'pending'",
+                            (new_status, note or None, p["proposal_id"]))
+                        st.rerun()
+            else:
+                st.caption(f"Reviewed {p['reviewed_at'].astimezone(chatbot._berlin()):%Y-%m-%d %H:%M}"
+                           + (f" · note: {p['reviewer_note']}" if p["reviewer_note"] else ""))
+
+
 # ---------------------------------------------------------------- page
 
 # Added after my first two real uses (docs/usage_log.md): both times I was missing injuries,
@@ -352,6 +457,7 @@ st.caption(
 )
 if signed_in():
     chat_panel()
+    agent_panel()
     if st.button("Sign out"):
         st.session_state["signed_in"] = False
         st.rerun()
