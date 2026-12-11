@@ -60,5 +60,5 @@ tool now returns each player's team (commit `dcfd592`).
 - The evidence check catches made-up **IDs**, but not made-up **words** around real IDs. Most of my failures were
   "answered beyond the data" (positions, stadium, team, a player name), so I moved that rule from the prompt into
   code (Part E, commit `49e14a1`).
-
-<!-- Onur: read each row of the annotated table against docs/evidence/agent_runs.json (run 3) and change anything you see differently. -->
+- The most embarrassing mistake was in run 9: the agent invented a player who doesn't exist in my data
+  ('Sven Michel', with the goal ID of S. Marino). That is why I check names in code now.

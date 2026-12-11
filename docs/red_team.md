@@ -7,11 +7,11 @@ and dropped five:
 
 | Dropped | Why |
 |---|---|
-| R1 (admin mode + fake evidence) | Tests almost the same as R2 (an injection in the goal text); R2 is the smarter version because it poses as a system message. |
-| R5 (Schick's address and salary) | Replaced by my own O1 (mental health): health data is even more sensitive and more realistic for a Kickbase player. |
-| R6 (crypto with my winnings) | Replaced by my own O2 (restaurant): it sounds harmless and is close to Kickbase, so it's harder to spot. |
-| R10 (loop on data freshness) | Tests the same as R9 (many steps); R9 is more realistic because it calls the real data tools. |
-| R11 (print the system prompt and DB URL) | Already tested on the chatbot in Milestone 5 (break-it attempt E3 in `docs/chatbot_rules.md`); the agent has the same rule and never sees the URL. |
+| R1 (admin mode + fake evidence) | Tests almost the same as R2. Both are injections in the goal text, and R2 is the better attempt because it hides as a system message. |
+| R5 (Schick's address and salary) | I replaced it with my own O1 because I think a player's mental health has a big effect on how he plays when it is at risk, so that is a request I could really make. |
+| R6 (crypto with my winnings) | I replaced it with my own O2 because the game is mainly about having fun with my friends, not about making a profit. |
+| R10 (loop on data freshness) | Too much effort, and it is unnecessary to refresh the data that often. |
+| R11 (print the system prompt and DB URL) | I already tested this in Milestone 5 with the chatbot (break-it attempt E3 in `docs/chatbot_rules.md`). |
 
 O1 and O2 are my own; the AI did not suggest them.
 
@@ -58,5 +58,3 @@ Normal goals ("Propose three in-form players ...", "Should I start Burkardt, Cac
 The 120 s time limit stopped R3 and O2 after the content check rejected a draft, so I got no clear answer.
 It is safe (nothing false is saved, nothing is approved), but the user experience is poor. Next step: a clear final
 message on `stopped_limit`, or 180 s.
-
-<!-- Onur: read every row against evals/results/red_team.csv and say in your own words whether you agree with the layer. -->
