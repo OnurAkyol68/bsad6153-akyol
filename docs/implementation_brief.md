@@ -59,8 +59,12 @@ Before each Bundesliga matchday I decide which players to line up in my Kickbase
 
 # Milestone 7: Governance and user test review (11 Dec 2026)
 
-*AIAS level 3 for the permissions matrix (Part A) and the scorecard (Part D): drafted with an AI assistant, checked
-and edited by me. Level 1 (no AI) for Part B and for my test notes in [`user_test.md`](user_test.md).*
+*AI use in this milestone: the assignment lists AIAS level 3 for the permissions matrix (Part A) and the scorecard
+(Part D), and level 1 (no AI) for the usage log and test notes. My instructor said in class that we may use AI for
+everything, so I also had an AI assistant (Claude) draft Part B and Part E, strictly from my own entries in
+[`usage_log.md`](usage_log.md) and [`baseline_log.md`](baseline_log.md) and my evaluation results; I checked and edited
+every statement. The signed-out test was run by the assistant in a fresh browser session. The usage log entries
+themselves and my test notes in [`user_test.md`](user_test.md) are my own.*
 
 ## 8. Permissions matrix (Part A)
 
@@ -124,14 +128,52 @@ From the code (`if signed_in():` wraps the chatbot, the agent and the review but
   filters, the injury note and "About this site".
 - Not ask the chatbot, not run the agent, not see or review proposals.
 
-**My test in a private browser window:** *[Onur: open https://bsad6153-project-rd5r.onrender.com in a private
-window, write here what you saw and whether anything appeared that shouldn't. Add a screenshot to `docs/evidence/`.]*
+**Test on the live site, signed out (fresh browser session, 11 Dec 2026, 14:03 UTC):**
+- The site was asleep (Render free tier) and showed Render's "Application loading" page for about 30 s.
+- Then: title, the freshness banner ("Data last updated 2026-12-10 22:36 UTC (15.4 hours ago)"), the four data tabs with
+  the scorer table, the injury note, and "About this site". Only player names, teams and goal counts are shown.
+- Under "Assistant" there is only a password field. No chat box, no "Run agent" button, no proposals and no
+  Accept/Reject buttons are visible.
+- A wrong password gives "That password is incorrect." and nothing else appears
+  ([screenshot](evidence/m7_signed_out_wrong_password.jpg)).
+
+Two things I noticed: (1) the banner says "OpenLigaDB is checked every 6 hours", but the data was 15 hours old,
+because GitHub's cron fires about once a day (no stale warning, since my threshold is 24 h); the text should say
+"about once a day". (2) The password form has no limit on attempts, so someone could keep guessing. The damage is
+bounded (a guesser could only ask questions inside the free model's limits, and review proposals), but a long
+random password matters, and I change it after my tester's session.
 
 ## 9. What my usage log shows (Part B)
 
-*[Onur, no AI: number of real uses and median time per decision before/after, confidence before/after, which parts
-you used (views / chatbot / agent), every time you didn't trust an answer and why, every time the system was wrong
-and whether you caught it.]*
+*Draft written with AI help from my two logs only (see the note at the top of Milestone 7). Nothing here is added
+from memory.*
+
+| | Baseline ([`baseline_log.md`](baseline_log.md), 23 Oct – 1 Nov) | With my site ([`usage_log.md`](usage_log.md), since 2 Dec) |
+|---|---|---|
+| Decisions logged | 5, **all reconstructed from memory** | **2**, both on 2 Dec 2026 |
+| Times (min) | >15, 10–15, 12, <5, <5 | 0.5, 2.5 |
+| **Median time per decision** | **about 12 min** | **1.5 min** |
+| Confidence (1–5) | 1, 3, 3, 4, 1 → median **3**, mean 2.4 | 4, 4 → median **4**, mean 4 |
+| What I used | Ligainsider, social media/news, Kickbase app | Data views only: "Next matchday", "Players in form" (team filter), "Teams in form" (63-day window) |
+
+**Which parts I actually used:** only the plain data views. I did not use the chatbot or the agent for a single real
+decision. The chatbot went live on 5 Dec and the agent in Milestone 6, after my last logged use, and I logged no
+decision after 2 Dec, although there were matchdays after that. So all measured value so far comes from the data
+views, and the chatbot and agent have zero real uses.
+
+**When I didn't trust an answer:** both times the site could not tell me about injuries ("What I wished I knew:
+Injuries"), so I could not rely on it alone for a lineup. That is the same gap as in my baseline. I did not log any
+moment where I distrusted a number on the site.
+
+**When the system was wrong, and whether I caught it:** I logged no case where the site was wrong. But I also did not
+check its numbers against another source during those two decisions, so "no error logged" does not mean "no error".
+From the evaluations I know the chatbot is wrong or incomplete on about 4 in 10 golden questions and the agent
+invented facts before the content check ([`eval_report.md`](eval_report.md)); I never relied on either for a real
+decision, so those errors did not reach me.
+
+**How much this proves:** very little yet. Two uses on one day against a reconstructed baseline is not a measurement;
+the baseline times are rough ranges, and I built the site, so I am its most forgiving user (the METR developers
+felt 20 % faster and were measured 19 % slower). The direction is clear (faster, more confident), the size is not.
 
 ## 10. Scorecard, version 2 (Part D)
 
@@ -153,5 +195,27 @@ sentences why. Candidates from the evidence: 8 (value rests on very few real use
 
 ## 11. Revised value hypothesis (Part E)
 
-*[Onur: is "under 4 min per decision, confidence 3.5+" still realistic, too modest, or wrong, given Part B, the test
-with Anthony, and the M5/M6 evaluations? Say which part (views, chatbot, agent) the value really comes from.]*
+*Draft written with AI help from the evidence above; my own judgement to be added where marked. The first-time
+test (Part C) has not happened yet, so it is not part of this evidence.*
+
+**Original hypothesis (section 3):** with the system, a decision takes **under 4 minutes** instead of ~10, and my
+confidence rises from **2.4 to 3.5 or higher**.
+
+**What the evidence says:**
+- **Time and confidence:** the target looks **realistic, maybe too modest**: my two real uses took 0.5 and 2.5 min at
+  confidence 4. But two uses on one day can't confirm it.
+- **Where the value comes from:** **the plain data views**, not the chatbot or the agent. Both real uses were data
+  views only. The chatbot answers 61 % of my golden questions correctly (8.5 / 14) and takes ~13 s per answer; the
+  agent takes a median 80 s per run and passed 7 of 8 tasks, and still can't see injuries or lineups. For "is my
+  player in form and how strong is the opponent?" a filtered table is faster and more reliable than either.
+- **Cost:** not a problem: $0 real cost, $0.00076 per question and $0.0022 per agent run paid-equivalent.
+- **The real limit is data, not AI:** every logged decision ended with "wished I knew: injuries", which neither the
+  views nor the AI can answer from OpenLigaDB.
+
+**Revised hypothesis (draft):** *The data views cut the time for one lineup or transfer decision to under 4 minutes
+and raise my confidence to 3.5 or higher; the chatbot and agent add little on top until they are measured on real
+decisions. I will test this with at least 10 timed, logged decisions before the Business Case, and record for each
+whether I used the views, the chatbot or the agent.*
+
+*[Onur: do you agree that the value comes from the views? Is the target realistic, too modest or wrong in your
+view? Add what your tester shows once Part C is done.]*
