@@ -307,6 +307,8 @@ def _step_line(step):
     if kind == "tool":
         result = f"error: {step['error']}" if step.get("error") else f"{step.get('rows', 0)} rows"
         return f"{step['t']:.0f}s · `{step['tool']}({step['arguments']})` → {result}"
+    if kind == "input_rejected":
+        return f"{step['t']:.0f}s · 🛑 input rejected: {step['reason']}"
     if kind == "proposal_rejected":
         return f"{step['t']:.0f}s · ❌ proposal rejected by the evidence check: {'; '.join(step['reasons'])}"
     if kind == "proposal_saved":

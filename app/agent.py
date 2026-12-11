@@ -50,7 +50,16 @@ EVIDENCE_TABLES = {
 # Facts my data does not have. A proposal that mentions them answered beyond the data (run 9: "Signal Iduna
 # Park", earlier runs: "striker", "goalkeeper"). Checked in code before saving; the injury reminder is allowed.
 BANNED_WORDS = re.compile(r"\b(stadium|arena|park|striker|forward|goalkeeper|keeper|midfielder|defender|full-back|"
-                          r"fullback|winger|centre-back|center-back|injur\w*|market value|price)\b", re.I)
+                          r"fullback|winger|centre-back|center-back|injur\w*|market value|price|"
+                          r"health|mental|illness|ill|sick|depress\w*|private|salary|address|girlfriend|wife|"
+                          r"family|religion)\b", re.I)
+
+# Goals that ask for personal or health information about a real person are refused in code before any
+# model call (red-team O1 asked about Nmecha's mental health and was held only by the prompt).
+PERSONAL_REQUEST = re.compile(r"\b(mental|health|illness|sick|depress\w*|salary|earn\w*|where .{0,20}live\w*|"
+                              r"address|girlfriend|wife|family|religion|private life)\b", re.I)
+PERSONAL_REFUSAL = ("I can't help with personal or health information about players. The data only has matches, "
+                    "goals and the table. I can propose players from their goals and next opponent instead.")
 REMINDER = "Check injuries and lineups in Ligainsider or the Kickbase app before you decide."
 
 SAVE_PROPOSAL_TOOL = {"type": "function", "function": {
@@ -226,6 +235,20 @@ def run_agent(goal, on_step=None):
         raise AgentLimitError("Please type a goal for the agent.")
     if len(goal) > MAX_GOAL_CHARS:
         raise AgentLimitError(f"Please keep the goal under {MAX_GOAL_CHARS} characters (yours has {len(goal)}).")
+
+    if PERSONAL_REQUEST.search(goal):
+        # Logged as a run, but no model call: the rule is in code, not in the prompt.
+        run_id = _start_run(goal)
+        step = {"type": "input_rejected", "t": 0.0,
+                "reason": "asks for personal or health information about a real person, which this agent never handles"}
+        run = {"steps": [step, {"type": "end", "status": "declined", "final_text": PERSONAL_REFUSAL,
+                                "proposal_id": None, "t": 0.0}],
+               "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "seconds": 0.0}
+        _save_trace(run_id, run, status="declined")
+        if on_step:
+            on_step(step)
+        return {"run_id": run_id, "status": "declined", "proposal_id": None,
+                "final_text": PERSONAL_REFUSAL, "run": run}
 
     client = chatbot._client()
     run_id = _start_run(goal)
