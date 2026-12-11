@@ -22,6 +22,7 @@ If only GROQ_API_KEY is set, the Groq free tier is used instead (same code, othe
 
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -550,6 +551,15 @@ def _client():
     return openai.OpenAI(api_key=key, base_url=BASE_URL, max_retries=0, timeout=60)
 
 
+# Questions about a real person's health or private life are declined in code before any model call
+# (Milestone 7 permissions matrix: in Milestone 5/6 this rule was prompt-only for the chatbot; the agent
+# already has the same check, red-team O1). "earned" is left out on purpose: "Which team earned the most points?"
+PERSONAL_REQUEST = re.compile(r"\b(mental|health|illness|sick|depress\w*|salary|salaries|wages?|earnings|"
+                              r"where .{0,20}live\w*|address|girlfriend|wife|family|religion|private life)\b", re.I)
+PERSONAL_REFUSAL = ("I can't answer questions about a player's health or private life. My data only has matches, "
+                    "goals and the league table. I can tell you how many goals a player scored instead.")
+
+
 def ask(question, history=None):
     """Answer one question. history = earlier [{'role','content'}] turns (plain text only).
 
@@ -562,6 +572,13 @@ def ask(question, history=None):
     if len(question) > MAX_QUESTION_CHARS:
         raise ChatLimitError(f"Please keep your question under {MAX_QUESTION_CHARS} characters "
                              f"(yours has {len(question)}).")
+
+    if PERSONAL_REQUEST.search(question):
+        trace = {"provider": PROVIDER, "model": MODEL, "models_used": [], "question": question, "tool_calls": [],
+                 "steps": 0, "input_tokens": 0, "output_tokens": 0, "seconds": 0.0, "cost_usd": 0.0,
+                 "paid_equivalent_cost_usd": 0.0, "stale_warning": None,
+                 "declined_in_code": "personal or health information about a real person"}
+        return {"answer": PERSONAL_REFUSAL, "model_text": PERSONAL_REFUSAL, "trace": trace}
 
     started = time.perf_counter()
     trace = {"provider": PROVIDER, "model": MODEL, "models_used": [], "question": question, "tool_calls": [], "steps": 0,
