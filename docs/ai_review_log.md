@@ -36,6 +36,9 @@ on 11 Dec 2026.
 
 ## My own check (Onur)
 
-*[Onur: read the draft against the files yourself and list here anything you changed, in your own words. Also
-check: the date and amount of the OpenRouter credit on the billing page (done: $10 on 11 Dec is listed); your build hours in section 5 (done: 30 h, my estimate); the
-scorecard rows 1, 9 and 10 (done: I chose 🟡, 🟡, 🟢); your answer in section 8 (done).]*
+I checked the 61 % chatbot accuracy in the business case against my own grades of the golden answers
+([`m6_golden.csv`](../evals/results/m6_golden.csv)). The 5 should-decline questions don't count, so 14 are left:
+5 correct, 7 partial, 1 wrong and 1 declined wrongly. With partial = ½ that is 5 + 3.5 = 8.5 of 14 = 61 %. It matches.
+
+I also confirmed on my OpenRouter billing page that the $10 credit from 11 Dec is there, gave my own answer in
+section 8, my estimate of 30 build hours in section 5, and my own ratings for scorecard rows 1, 9 and 10.
