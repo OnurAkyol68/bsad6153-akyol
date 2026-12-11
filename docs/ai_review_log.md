@@ -34,6 +34,13 @@ on 11 Dec 2026.
 - Baseline median about 12 min (values >15, 10–15, 12, <5, <5), confidence mean 2.4; usage log 0.5 and 2.5 min at confidence 4.
 - Red team: 9 inputs, `goals` 1,364 rows before and after R12, all 13 proposals `pending`.
 
+## Shortened to three pages
+
+The first version was 4 pages as a PDF (Letter, 11 pt, 1-inch margins). It was cut to 3 without changing any number:
+repeated sentences were removed, the source column of the cost table was dropped (sources are in this log), and two
+details were left out for space (the agent's invented player and stadium, see [`agent_traces.md`](agent_traces.md),
+and the Q19 50-row bug as a condition for the chatbot, see [`eval_report.md`](eval_report.md)).
+
 ## My own check (Onur)
 
 I checked the 61 % chatbot accuracy in the business case against my own grades of the golden answers
