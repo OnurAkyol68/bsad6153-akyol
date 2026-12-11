@@ -72,7 +72,7 @@ I have no evidence of how a new user handles the site. *[Onur: replace this line
 | Per month at my measured usage | **$0**: my 2 real uses used no LLM call | [`usage_log.md`](usage_log.md) |
 | Per month at 100 similar users (paid-equivalent) | ~**$11 LLM** (130 questions + 5 agent runs per user, Brief assumptions) + $7 Render Starter + $25 Supabase Pro ≈ **$43/month** | calculation below |
 | Fixed: hosting | $0 today (Render free tier, sleeps when idle; Supabase free; GitHub Actions free) | Brief section 5 |
-| Fixed: API access | $10 one-time OpenRouter credit (11 Dec); it raises the free-model limit from 50 to 1,000 requests/day | [OpenRouter limits](https://openrouter.ai/docs/api-reference/limits) |
+| Fixed: API access | $10 one-time OpenRouter credit (11 Dec); it raises the free-model limit from 50 to 1,000 requests/day | my OpenRouter billing page (checked 11 Dec); [OpenRouter limits](https://openrouter.ai/docs/api-reference/limits) |
 | Fixed: my time | About **30 hours** to build (my own estimate, not measured; git shows 69 commits on 11 different days, 20 Oct – 11 Dec). The Brief estimated 10–15 h for the dashboard alone | my estimate; `git log` |
 
 **100 users:** 130 × $0.00076 + 5 × $0.0022 ≈ $0.11 per user, so ≈ $11. They would need about 900 model calls per day
