@@ -22,7 +22,7 @@ on 11 Dec 2026.
 | 6 | "Every number links to its source" | Not true for every number (e.g. the 100-user calculation) | Removed the claim |
 | 7 | Freshness monitoring: "GitHub Actions failure email" for data age > 24 h | GitHub emails only when a sync run fails, not when data is old | Described what really alerts me |
 | 8 | Brief section 4 says the chatbot has "max 30 questions/day" | Code: `MAX_MESSAGES_PER_SESSION = 20` (`app/chatbot.py` line 57), no daily limit in my code; only OpenRouter's limit | Business case uses the code's numbers |
-| 9 | Brief section 8 (permissions): "no payment card on OpenRouter, so a paid call is impossible" | Since the $10 credit (11 Dec) a paid model could be charged if `OPENROUTER_MODEL` were changed; the cap is now $10, not $0 | Cost section lists the $10 as fixed cost; *[Onur: update the matrix row or check auto-top-up is off]* |
+| 9 | Brief section 8 (permissions): "no payment card on OpenRouter, so a paid call is impossible" | Since the $10 credit (11 Dec) a paid model could be charged if `OPENROUTER_MODEL` were changed; the cap is now $10, not $0 | Cost section lists the $10 as fixed cost; I checked that auto top-up is **off**, so $10 is the hard cap |
 | 10 | Classmate first-time test results | [`user_test.md`](user_test.md) is an empty template; the test has not happened | Stated as "not done"; no results invented |
 
 ## Checked and left as is
