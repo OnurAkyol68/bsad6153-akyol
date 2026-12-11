@@ -37,5 +37,5 @@ on 11 Dec 2026.
 ## My own check (Onur)
 
 *[Onur: read the draft against the files yourself and list here anything you changed, in your own words. Also
-check: the date and amount of the OpenRouter credit on the billing page; your build hours in section 5; the
-scorecard rows 1, 9 and 10; your answer in section 8.]*
+check: the date and amount of the OpenRouter credit on the billing page; your build hours in section 5 (done: 30 h, my estimate); the
+scorecard rows 1, 9 and 10 (done: I chose 🟡, 🟡, 🟢); your answer in section 8 (done).]*

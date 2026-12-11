@@ -132,7 +132,7 @@ by the person who built the site, are a hint, not proof.
 
 | # | Factor | 4.3 | 7.3 | Final | Evidence for the final rating |
 |---|---|---|---|---|---|
-| 1 | Real user and workflow | 🟢 | 🟢 | 🟡 | Real decision, but only 2 logged uses and none after 2 Dec |
+| 1 | Real user and workflow | 🟢 | 🟢 | 🟡 | Real decision, but only 2 logged uses and none logged after 2 Dec |
 | 2 | Data access | 🟡 | 🟡 | 🟡 | Still no injuries, lineups or market values |
 | 3 | Data understanding | 🟡 | 🟢 | 🟢 | Gaps enforced in code (content check, `49e14a1`) |
 | 4 | Freshness and monitoring | 🟡 | 🟢 | 🟢 | Sync logged, banner, stale warning; text "every 6 hours" is wrong (about once a day) |
@@ -140,12 +140,12 @@ by the person who built the site, are a hint, not proof.
 | 6 | Bounded autonomy | 🟢 | 🟢 | 🟢 | 4 permission tests, all 13 red-team proposals stayed `pending` |
 | 7 | Evaluation | 🟡 | 🟢 | 🟢 | 19 golden questions twice, 8 agent runs, 9 red-team inputs; no first-time user test yet |
 | 8 | Measured value and cost | 🔴 | 🟡 / open | 🟡 | Cost fully measured; value rests on 2 uses |
-| 9 | Adoption | 🟡 | open | 🔴 | Chatbot and agent 0 real uses; logging stopped; no new-user test |
-| 10 | Governance and accountability | 🟢 | 🟢 | 🟡 | Fine for me alone; for other users a shared password without attempt limit is not enough |
+| 9 | Adoption | 🟡 | open | 🟡 | The views were used for real decisions; chatbot and agent 0 real uses; no use logged after 2 Dec; no new-user test yet |
+| 10 | Governance and accountability | 🟢 | 🟢 | 🟢 | Rated for my own use: roles, sign-in and code checks hold. Before offering it to others it needs per-user sign-ins and a limit on password attempts |
 
-**Biggest change: adoption, from 🟡 to 🔴.** The system works in tests, but not even its builder used the AI parts
-for a real decision, and the evidence for the views stops after one day.
-*[Onur: check rows 1, 9 and 10; they are my draft's judgement, not yours yet.]*
+**Biggest change: measured value and cost, from 🔴 to 🟡.** In November both value and cost were guesses; now the
+cost is measured on every question and agent run, and the value has two real, timed uses. It is not 🟢, because two
+uses on one day are not enough to prove the value.
 
 ## 10. Recommendation
 
