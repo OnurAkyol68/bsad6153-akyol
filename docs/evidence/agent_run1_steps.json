@@ -1,0 +1,124 @@
+[
+  {
+    "t": 6.61,
+    "call": 1,
+    "text": "",
+    "type": "model",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "wants": [
+      "get_matches"
+    ],
+    "tokens_in": 2379,
+    "tokens_out": 154
+  },
+  {
+    "t": 8.57,
+    "ids": {
+      "match_id": [
+        83269,
+        83264,
+        83265,
+        83270,
+        83272,
+        83268,
+        83267,
+        83266,
+        83271
+      ]
+    },
+    "rows": 9,
+    "tool": "get_matches",
+    "type": "tool",
+    "error": null,
+    "arguments": {
+      "status": "upcoming",
+      "next_matchday_only": true
+    }
+  },
+  {
+    "t": 14.15,
+    "call": 2,
+    "text": "",
+    "type": "model",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "wants": [
+      "get_top_scorers"
+    ],
+    "tokens_in": 3550,
+    "tokens_out": 79
+  },
+  {
+    "t": 16.11,
+    "ids": {
+      "goal_id": [
+        153676,
+        154308,
+        154793,
+        154796,
+        154799,
+        154130,
+        154136,
+        154154,
+        154134,
+        154148,
+        154152,
+        153657,
+        153675,
+        154074,
+        154092,
+        153678,
+        154309,
+        154081,
+        154091,
+        153682
+      ],
+      "player_id": [
+        18331,
+        18968,
+        24968,
+        28268,
+        23615,
+        19677,
+        20147,
+        19605,
+        18472,
+        28272,
+        22922,
+        22667,
+        18815,
+        18661,
+        23411,
+        18976,
+        20828,
+        21344,
+        24981,
+        19551
+      ]
+    },
+    "rows": 20,
+    "tool": "get_top_scorers",
+    "type": "tool",
+    "error": null,
+    "arguments": {
+      "limit": 20,
+      "last_days": 30
+    }
+  },
+  {
+    "t": 36.33,
+    "call": 3,
+    "text": "",
+    "type": "model",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "wants": [],
+    "tokens_in": 5083,
+    "tokens_out": 900
+  },
+  {
+    "t": 37.16,
+    "type": "end",
+    "status": "declined",
+    "final_text": "The agent stopped without an answer.",
+    "proposal_id": null
+  }
+]
