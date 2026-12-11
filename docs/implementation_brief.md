@@ -167,7 +167,7 @@ moment where I distrusted a number on the site.
 
 **When the system was wrong, and whether I caught it:** I logged no case where the site was wrong. But I also did not
 check its numbers against another source during those two decisions, so "no error logged" does not mean "no error".
-From the evaluations I know the chatbot is wrong or incomplete on about 4 in 10 golden questions and the agent
+From the evaluations I know the chatbot is fully correct on only 5 of 14 answerable golden questions (7 partial, 1 wrong) and the agent
 invented facts before the content check ([`eval_report.md`](eval_report.md)); I never relied on either for a real
 decision, so those errors did not reach me.
 
