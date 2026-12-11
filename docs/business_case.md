@@ -126,8 +126,7 @@ there were matchdays, so either I stopped using the site or stopped recording it
 there. Two uses on one day,
 by the person who built the site, are a hint, not proof.
 
-**Will I keep using it after the course?** *[Onur: your own answer and why, in your words. Be honest about whether you
-used it after 2 Dec.]*
+**Will I keep using it after the course?** Yes, probably, because I want the best lineup every weekend and it simply helps me personally.
 
 ## 9. Scorecard, final version
 
