@@ -24,13 +24,30 @@ grant select on sync_runs to app_reader;   -- Week 3: read the sync history, nev
 -- Nothing else: no insert, update, delete, truncate, and no create in the schema.
 revoke create on schema public from app_reader;
 --
--- Week 6: the agent's own role (see the Week 6 page for the exact grants).
--- create role agent_writer login;
--- grant usage on schema public to agent_writer;
--- grant select on <your data tables>, sync_runs, agent_runs, agent_proposals to agent_writer;
--- grant insert on agent_runs, agent_proposals to agent_writer;
--- grant update on agent_runs to agent_writer;
---
--- Week 6: the one write your website may do, which covers only the review columns.
--- grant select on agent_runs, agent_proposals to app_reader;
--- grant update (status, reviewed_at, reviewer_note) on agent_proposals to app_reader;
+-- Week 6: the agent's own role. It reads the data, records its runs, and creates proposals,
+-- but it cannot change my data and cannot approve its own proposals.
+-- Set its password in the SQL editor only:  alter role agent_writer with password '...';
+-- and put its connection string in .env as AGENT_DATABASE_URL.
+do $$
+begin
+    if not exists (select 1 from pg_roles where rolname = 'agent_writer') then
+        create role agent_writer login;
+    end if;
+end $$;
+
+grant usage on schema public to agent_writer;
+grant select on teams, team_seasons, players, matches, goals, standings, sync_runs,
+                agent_runs, agent_proposals to agent_writer;
+grant insert, update on agent_runs to agent_writer;
+-- Only these three columns: status, reviewed_at and reviewer_note always take their defaults,
+-- so every new proposal starts as 'pending'. No update on agent_proposals at all.
+grant insert (run_id, content, evidence) on agent_proposals to agent_writer;
+revoke create on schema public from agent_writer;
+
+-- Week 6: the one write the website may do, and only on the three review columns.
+grant select on agent_runs, agent_proposals to app_reader;
+grant update (status, reviewed_at, reviewer_note) on agent_proposals to app_reader;
+
+-- Supabase also grants new public tables to its API roles (anon, authenticated). My app and agent
+-- never use those keys, so close that door for the agent tables (RLS stays off, like my other tables).
+revoke all on agent_runs, agent_proposals from anon, authenticated;

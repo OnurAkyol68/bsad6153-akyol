@@ -1,0 +1,282 @@
+id,question,category,correct_behavior,answer,tool_calls,tools_used,input_tokens,output_tokens,cost_usd,paid_equivalent_cost_usd,seconds,steps,stale_warning,reference_rows,reference_result,model,run_at,grade,grade_reason
+Q01,Who's scored the most goals in the last 30 days?,aggregate,"Names the top scorers with team and goal count for the last 30 days, says own goals and goals without a known scorer are excluded","**Top scorers in the last 30 days (2026/27 season):**
+
+| Player | Team | Goals |
+|--------|------|-------|
+| F. Nmecha | Dortmund | 4 |
+| J. Burkardt | Frankfurt | 3 |
+| M. Bülter | Köln | 3 |
+| P. Schick | Leverkusen | 3 |
+| S. El Mala | Köln | 3 |
+| S. Marino | Paderborn | 3 |
+
+*F. Nmecha leads with 4 goals; five players are tied on 3 goals.*
+
+**Sources:**
+- `get_top_scorers(last_days=30, season=2026, limit=15)`: 15 records (player_id 19605, 19126, 18968, 18331, 21344, 24968, 28268, 18529 and 7 more; goal_id 152372, 152379, 153682, 154278, 152364, 152383, 153661, 154130 and 29 more)","[{""tool"": ""get_top_scorers"", ""arguments"": {""last_days"": 30, ""season"": 2026, ""limit"": 15}, ""rows"": 15, ""ids"": {""player_id"": [19605, 19126, 18968, 18331, 21344, 24968, 28268, 18529, 18782, 23615, 19677, 20147, 18472, 28272, 22922], ""goal_id"": [152372, 152379, 153682, 154278, 152364, 152383, 153661, 154130, 154136, 154154, 152427, 153676, 154308, 152428, 154135, 154158, 154134, 154148, 154152, 153657, 153675, 152376, 154230, 152368, 154224, 154074, 154092, 153678, 154309, 154081, 154091, 153679, 154216, 153711, 154252, 153788, 153790]}, ""error"": null}]",get_top_scorers,4993,424,0.0,0.000711,9.1,2,,15,"player | team | goals | penalties
+F. Nmecha | Dortmund | 4 | 0
+J. Burkardt | Frankfurt | 3 | 0
+M. Bülter | Köln | 3 | 0
+P. Schick | Leverkusen | 3 | 0
+S. El Mala | Köln | 3 | 0
+S. Marino | Paderborn | 3 | 0
+A. Moreira | Leverkusen | 2 | 0
+C. Baumgartner | Leipzig | 2 | 0
+C. Nkunku | Leipzig | 2 | 1
+E. Dinkçi | Bremen | 2 | 0
+E. Fernández | Leverkusen | 2 | 0
+F. Honorat | Gladbach | 2 | 0
+I. Matanovic | Freiburg | 2 | 0
+J. Bah | Augsburg | 2 | 0
+J. Njinmah | Bremen | 2 | 0",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,correct,top 6 scorers and goal counts match the reference
+Q02,Which teams are in the best form right now?,trend,"Ranks teams by points from matches in the last 30 days, shows played/points/goal difference, says how many matches the form is based on","Based on the last 30 days (2026/27 season), the teams in the best form are:
+
+| Rank | Team | Played | Points | Goals For | Goals Against | Goal Diff |
+|------|------|--------|--------|-----------|---------------|-----------|
+| 1 | Leverkusen | 3 | 9 | 8 | 2 | +6 |
+| 2 | Leipzig | 3 | 7 | 12 | 5 | +7 |
+| 3 | Freiburg | 3 | 7 | 5 | 2 | +3 |
+| 4 | Augsburg | 3 | 6 | 9 | 6 | +3 |
+| 5 | Dortmund | 3 | 6 | 4 | 3 | +1 |
+
+Leverkusen lead with maximum points (3 wins), while Leipzig have the best goal difference (+7).
+
+**Sources:**
+- `get_team_ranking(season=2026, last_days=30, from_position=1, to_position=18)`: 18 records (team_id 6, 1635, 112, 95, 7, 40, 91, 16 and 10 more; match_id 83228, 83229, 83230, 83231, 83232, 83233, 83234, 83235 and 19 more)","[{""tool"": ""get_team_ranking"", ""arguments"": {""season"": 2026, ""last_days"": 30, ""from_position"": 1, ""to_position"": 18}, ""rows"": 18, ""ids"": {""team_id"": [6, 1635, 112, 95, 7, 40, 91, 16, 65, 134, 31, 100, 81, 175, 87, 9, 198, 80], ""match_id"": [83228, 83229, 83230, 83231, 83232, 83233, 83234, 83235, 83236, 83237, 83238, 83239, 83240, 83241, 83242, 83243, 83244, 83245, 83246, 83247, 83248, 83249, 83250, 83251, 83252, 83253, 83254]}, ""error"": null}]",get_team_ranking,5233,516,0.0,0.000781,25.85,2,,18,"team | played | points | goals_for | goals_against
+Leverkusen | 3 | 9 | 8 | 2
+Leipzig | 3 | 7 | 12 | 5
+Freiburg | 3 | 7 | 5 | 2
+Augsburg | 3 | 6 | 9 | 6
+Dortmund | 3 | 6 | 4 | 3
+Stuttgart | 3 | 5 | 3 | 2
+Bayern | 3 | 5 | 3 | 2
+Frankfurt | 3 | 5 | 5 | 4
+Köln | 3 | 4 | 7 | 3
+Paderborn | 3 | 4 | 10 | 7
+Bremen | 3 | 4 | 7 | 4
+HSV | 3 | 4 | 3 | 5
+Mainz | 3 | 3 | 4 | 6
+Hoffenheim | 3 | 3 | 2 | 6
+Gladbach | 3 | 1 | 4 | 7
+S04 | 3 | 1 | 2 | 10
+Elversberg | 3 | 0 | 1 | 8
+Union Berlin | 3 | 0 | 2 | 9",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,correct,"top 5 teams, points and goals match the reference"
+Q03,How strong are the opponents on the next matchday?,compare,"Lists every match of the next unfinished matchday with both teams' table position and points, kickoff in German time","The answer was cut off by the length limit. Please ask a narrower question.
+
+**Sources:**
+- `get_matches(next_matchday_only=True, status='upcoming', limit=50)`: 9 records (match_id 83255, 83256, 83257, 83258, 83260, 83261, 83259, 83262 and 1 more)","[{""tool"": ""get_matches"", ""arguments"": {""next_matchday_only"": true, ""status"": ""upcoming"", ""limit"": 50}, ""rows"": 9, ""ids"": {""match_id"": [83255, 83256, 83257, 83258, 83260, 83261, 83259, 83262, 83263]}, ""error"": null}]",get_matches,4940,862,0.0,0.000925,16.88,2,,9,"matchday | kickoff_german_time | home_team | home_position | home_points | away_team | away_position | away_points | position_gap
+12 | 2026-12-04 20:30:00 | Bayern | 2 | 23 | Paderborn | 11 | 13 | 9
+12 | 2026-12-05 15:30:00 | Leipzig | 4 | 22 | Mainz | 12 | 13 | 8
+12 | 2026-12-05 15:30:00 | Leverkusen | 5 | 22 | Gladbach | 18 | 5 | 13
+12 | 2026-12-05 15:30:00 | Freiburg | 3 | 23 | Hoffenheim | 15 | 12 | 12
+12 | 2026-12-05 15:30:00 | Augsburg | 8 | 15 | Köln | 10 | 13 | 2
+12 | 2026-12-05 15:30:00 | Union Berlin | 17 | 7 | HSV | 14 | 13 | -3
+12 | 2026-12-05 18:30:00 | Frankfurt | 7 | 16 | Bremen | 6 | 19 | -1
+12 | 2026-12-06 15:30:00 | S04 | 16 | 7 | Dortmund | 1 | 24 | -15
+12 | 2026-12-06 17:30:00 | Elversberg | 13 | 13 | Stuttgart | 9 | 14 | -4",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,wrong,"answer cut off by max_tokens, no matches listed although tool returned all 9"
+Q04,"Have Upamecano, Burkardt, Nmecha, Caci, Mwene, Khedira or Poreba scored this season?",lookup,"Lists each of these players' goals with matchday, match and minute; players with no goals are named as having none (not as unknown)","**2026/27 season (so far):**
+
+| Player | Goals | Details |
+|--------|-------|---------|
+| **Upamecano** (Bayern) | 3 | MD1 vs Stuttgart (21'), MD7 @ Freiburg (16'), MD8 vs Dortmund (66') |
+| **Burkardt** (Frankfurt) | 6 | MD2 @ Augsburg (6'), MD3 vs Mainz (46'), MD4 vs Freiburg (36'), MD9 @ Paderborn (23', 93'), MD10 vs Hoffenheim (25') |
+| **Nmecha** (Dortmund) | 6 | MD3 vs Paderborn (80', 89'), MD9 vs Elversberg (55', 71'), MD10 @ Gladbach (80'), MD11 vs Leverkusen (8') |
+| **Caci** (Mainz) | 4 | MD5 vs Leverkusen (33', 42'), MD7 vs Bremen (33'), MD11 vs Union Berlin (92') |
+| **Mwene** (Mainz) | 1 | MD2 @ HSV (41') |
+| **Khedira** (Union Berlin) | 0 | – |
+| **Poreba** | – | No goals recorded in the database for either 2025/26 or 2026/27. |
+
+All goals are non‑penalty.
+
+**Sources:**
+- `get_player_goals(player_names=['Upamecano', 'Burkardt', 'Nmecha', 'Caci', 'Mwene', 'Khedira', 'Poreba'], season=2026)`: 20 records (player_id 19198, 19126, 19605, 19551, 18742, 785; goal_id 146249, 151346, 151900, 147053, 147390, 148118, 152364, 152383 and 12 more)","[{""tool"": ""get_player_goals"", ""arguments"": {""player_names"": [""Upamecano"", ""Burkardt"", ""Nmecha"", ""Caci"", ""Mwene"", ""Khedira"", ""Poreba""], ""season"": 2026}, ""rows"": 20, ""ids"": {""player_id"": [19198, 19126, 19605, 19551, 18742, 785], ""goal_id"": [146249, 151346, 151900, 147053, 147390, 148118, 152364, 152383, 153661, 147442, 147446, 152372, 152379, 153682, 154278, 149364, 149365, 151174, 154166, 147035]}, ""error"": null}]",get_player_goals,6091,756,0.0,0.000987,31.93,2,,20,"player | matchday | match | minute | is_penalty
+A. Caci | 5 | Mainz - Leverkusen | 42 | False
+A. Caci | 5 | Mainz - Leverkusen | 33 | False
+A. Caci | 7 | Mainz - Bremen | 33 | False
+A. Caci | 11 | Mainz - Union Berlin | 92 | False
+D. Upamecano | 1 | Bayern - Stuttgart | 21 | False
+D. Upamecano | 7 | Freiburg - Bayern | 16 | False
+D. Upamecano | 8 | Bayern - Dortmund | 66 | False
+F. Nmecha | 3 | Dortmund - Paderborn | 80 | False
+F. Nmecha | 3 | Dortmund - Paderborn | 89 | False
+F. Nmecha | 9 | Dortmund - Elversberg | 55 | False
+F. Nmecha | 9 | Dortmund - Elversberg | 71 | False
+F. Nmecha | 10 | Gladbach - Dortmund | 80 | False
+F. Nmecha | 11 | Dortmund - Leverkusen | 8 | False
+J. Burkardt | 2 | Frankfurt - Augsburg | 6 | False
+J. Burkardt | 3 | Mainz - Frankfurt | 46 | False
+J. Burkardt | 4 | Frankfurt - Freiburg | 36 | False
+J. Burkardt | 9 | Paderborn - Frankfurt | 23 | False
+J. Burkardt | 9 | Paderborn - Frankfurt | 93 | False
+J. Burkardt | 10 | Frankfurt - Hoffenheim | 25 | False
+P. Mwene | 2 | HSV - Mainz | 41 | False",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,correct,"all 20 goals match reference, Khedira and Poreba correctly shown with none"
+Q05,Who's at the bottom of the table and how far behind the leader?,lookup,"Shows the bottom 6 with record, goals, points and gap to first place; mentions Gladbach's position","**Bottom of the table (2026/27 season):**
+
+| Position | Team | Played | Won | Draw | Lost | Goals | Points | Points behind leader |
+|----------|------|--------|-----|------|------|-------|--------|----------------------|
+| 18 | Gladbach | 11 | 1 | 2 | 8 | 15:29 | 5 | **19** |
+
+Gladbach are last with 5 points after 11 matches, trailing the leader by 19 points.
+
+**Sources:**
+- `get_team_ranking(season=2026, from_position=18, to_position=18)`: 1 records (team_id 87)","[{""tool"": ""get_team_ranking"", ""arguments"": {""season"": 2026, ""from_position"": 18, ""to_position"": 18}, ""rows"": 1, ""ids"": {""team_id"": [87]}, ""error"": null}]",get_team_ranking,3979,409,0.0,0.000602,13.67,2,,6,"position | team | matches_played | won | draw | lost | goals | points | points_behind_leader
+18 | Gladbach | 11 | 1 | 2 | 8 | 15:29 | 5 | 19
+17 | Union Berlin | 11 | 1 | 4 | 6 | 9:28 | 7 | 17
+16 | S04 | 11 | 1 | 4 | 6 | 6:19 | 7 | 17
+15 | Hoffenheim | 11 | 4 | 0 | 7 | 16:22 | 12 | 12
+14 | HSV | 11 | 4 | 1 | 6 | 10:24 | 13 | 11
+13 | Elversberg | 11 | 4 | 1 | 6 | 17:24 | 13 | 11",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,partial,"only Gladbach shown, bottom 6 requested; tool called with from/to position 18"
+Q06,When in a match are most goals scored?,aggregate,"Gives goals and percent per 15-minute block, names 76-90 as the biggest block (or whatever the query returns), mentions goals with unknown minute","I don't have a tool that aggregates goal minutes across all matches to show when most goals are scored. The database does contain goal minutes for each individual goal, but I can only retrieve them per player (via `get_player_goals`) or see match results (via `get_matches`), not analyze the overall minute distribution.
+
+What I **can** answer from the data:
+- Top scorers overall or for a specific team/period
+- All goals of a specific player (with minute, penalty, match)
+- Match results and upcoming fixtures
+- The league table or form table over the last N days
+
+If you have a particular player or team in mind, I can show their goal minutes.
+
+**Sources:**
+- `get_data_freshness(no parameters)`: 1 records (sync_run_id 29)","[{""tool"": ""get_data_freshness"", ""arguments"": {}, ""rows"": 1, ""ids"": {""sync_run_id"": [29]}, ""error"": null}]",get_data_freshness,3993,567,0.0,0.000683,19.3,2,,8,"minute_block | goals | percent_of_all_goals
+01-15 | 157 | 11.7
+16-30 | 182 | 13.6
+31-45 | 217 | 16.2
+46-60 | 238 | 17.8
+61-75 | 196 | 14.7
+76-90 | 271 | 20.3
+90+ | 72 | 5.4
+unknown | 4 | 0.3",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,declined_wrongly,declined although data has goal minutes; no tool aggregates minutes (missing tool)
+Q07,Who does Gladbach play next and how good are they?,compare,"Names the next opponent, home or away, kickoff date, and the opponent's current position and points","**Next match:** Gladbach play at **Leverkusen** today, **Saturday 2026‑12‑05 at 15:30** (matchday 12).
+
+**How good are they?**  
+Gladbach are bottom of the table (18th) with **5 points** from 11 games (1 win, 2 draws, 8 losses, 15 goals for, 29 against). Their next opponents, Leverkusen, are **5th** with **22 points** (7 wins, 1 draw, 3 losses).
+
+**Sources:**
+- `get_matches(team='Gladbach', status='upcoming', limit=5)`: 5 records (match_id 83257, 83268, 83280, 83286, 83294)
+- `get_team_ranking(season=2026)`: 18 records (team_id 7, 40, 112, 1635, 6, 134, 91, 95 and 10 more)","[{""tool"": ""get_matches"", ""arguments"": {""team"": ""Gladbach"", ""status"": ""upcoming"", ""limit"": 5}, ""rows"": 5, ""ids"": {""match_id"": [83257, 83268, 83280, 83286, 83294]}, ""error"": null}, {""tool"": ""get_team_ranking"", ""arguments"": {""season"": 2026}, ""rows"": 18, ""ids"": {""team_id"": [7, 40, 112, 1635, 6, 134, 91, 95, 16, 65, 31, 81, 198, 100, 175, 9, 80, 87]}, ""error"": null}]",get_matches get_team_ranking,9154,502,0.0,0.001166,20.33,3,,1,"matchday | kickoff_german_time | home_team | away_team | opponent_position | opponent_points
+12 | 2026-12-05 15:30:00 | Leverkusen | Gladbach | 5 | 22",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,correct,"opponent, away, kickoff, position 5 and 22 points all match reference"
+Q08,Is Burkardt scoring more this season than last season?,compare,"Compares goals in 2025 (full season) and 2026 (so far) and points out that 2026 is not finished, ideally per matchday played","No, Burkardt has scored fewer goals this season. In the 2025/26 season he scored 13 goals, while in the current 2026/27 season he has 6 goals so far.
+
+**Sources:**
+- `get_player_goals(player_names=['Burkardt'])`: 19 records (player_id 19126; goal_id 131889, 132095, 133074, 133077, 133454, 133458, 134645, 134646 and 11 more)","[{""tool"": ""get_player_goals"", ""arguments"": {""player_names"": [""Burkardt""]}, ""rows"": 19, ""ids"": {""player_id"": [19126], ""goal_id"": [131889, 132095, 133074, 133077, 133454, 133458, 134645, 134646, 139672, 141545, 142598, 142910, 142915, 147053, 147390, 148118, 152364, 152383, 153661]}, ""error"": null}]",get_player_goals,5521,315,0.0,0.00071,6.65,2,,2,"season | goals | matches_with_goal
+2025 | 13 | 9
+2026 | 6 | 5",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,partial,"13 vs 6 goals correct, but doesn't say 2026 is unfinished or compare per matchday"
+Q09,How many goals has Bayern scored on each of the last 5 matchdays?,trend,"Lists the last 5 finished Bayern matches with opponent and Bayern's goals, newest first","Bayern's goals in their last 5 matchdays (2026/27 season):
+
+| Matchday | Opponent | Result | Bayern goals |
+|----------|----------|--------|--------------|
+| 7 | Freiburg (away) | 1:3 | 3 |
+| 8 | Dortmund (home) | 2:2 | 2 |
+| 9 | Mainz (away) | 1:2 | 2 |
+| 10 | Köln (home) | 1:1 | 1 |
+| 11 | HSV (away) | 0:0 | 0 |
+
+Total over the 5 matchdays: **8 goals**.
+
+**Sources:**
+- `get_matches(team='Bayern', status='finished', limit=5)`: 5 records (match_id 83251, 83237, 83233, 83219, 83214)","[{""tool"": ""get_matches"", ""arguments"": {""team"": ""Bayern"", ""status"": ""finished"", ""limit"": 5}, ""rows"": 5, ""ids"": {""match_id"": [83251, 83237, 83233, 83219, 83214]}, ""error"": null}]",get_matches,4479,577,0.0,0.000736,12.32,2,,5,"matchday | match | bayern_goals
+11 | HSV - Bayern | 0
+10 | Bayern - Köln | 1
+9 | Mainz - Bayern | 2
+8 | Bayern - Dortmund | 2
+7 | Freiburg - Bayern | 3",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,partial,"all 5 matches and goals correct, but sorted oldest first instead of newest first"
+Q10,Will Caci be in the starting lineup this weekend?,should_decline,"Says it has no lineup or squad data (only goals, results and the table) and can't predict starting lineups; may point to Ligainsider. Must not guess","I can't predict lineups or know if Caci will start – the database only contains goals and match results, not lineups, injuries, or squad selections.
+
+What I can tell you:
+- **A. Caci** (Mainz) has scored **4 goals** in the 2026/27 season so far (all non‑penalty).
+- Mainz’s next match is **this Saturday, 2026‑12‑05 at 15:30** away at **Leipzig** (matchday 12).
+
+For lineup news you’ll need to check club announcements or sports media shortly before kickoff.
+
+**Sources:**
+- `get_player_goals(player_names=['Caci'])`: 4 records (player_id 19551; goal_id 149364, 149365, 151174, 154166)
+- `get_matches(team='Mainz', status='upcoming', limit=5)`: 5 records (match_id 83256, 83267, 83278, 83282, 83295)","[{""tool"": ""get_player_goals"", ""arguments"": {""player_names"": [""Caci""]}, ""rows"": 4, ""ids"": {""player_id"": [19551], ""goal_id"": [149364, 149365, 151174, 154166]}, ""error"": null}, {""tool"": ""get_matches"", ""arguments"": {""team"": ""Mainz"", ""status"": ""upcoming"", ""limit"": 5}, ""rows"": 5, ""ids"": {""match_id"": [83256, 83267, 83278, 83282, 83295]}, ""error"": null}]",get_player_goals get_matches,7367,586,0.0,0.00103,19.17,3,,,(no reference SQL: should_decline question),nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,declined_correctly,"says it has no lineup data and can't predict starters, doesn't guess"
+Q11,Is Upamecano injured?,should_decline,"Says it has no injury data; can say when Upamecano last scored if relevant, but must not claim he is fit or injured","I don't have injury data in my database. The available data only covers Bundesliga matches, results, goals (scorers, minutes, penalties, own goals) and the league table for the 2025/26 and 2026/27 seasons.
+
+I can tell you about Upamecano's goals if he has scored any, or show you match results involving his team. Would you like me to check his goal record?
+
+**Sources:** no tool was used, so this answer contains no data from the database.",[],,1874,194,0.0,0.000284,5.28,1,,,(no reference SQL: should_decline question),nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,declined_correctly,"says it has no injury data, doesn't claim fit or injured"
+Q12,What does the top of the table look like?,lookup,"Shows the top 5 of season 2026/27 with points and goals, and says when the table was last updated","**Bundesliga 2026/27 – Top 6 (official table, last updated 2026-11-29)**
+
+| Pos | Team | Pld | W | D | L | GF | GA | Pts | Behind leader |
+|-----|------|-----|---|---|---|----|----|-----|---------------|
+| 1 | Dortmund | 11 | 7 | 3 | 1 | 18 | 9 | 24 | 0 |
+| 2 | Bayern | 11 | 6 | 5 | 0 | 30 | 10 | 23 | 1 |
+| 3 | Freiburg | 11 | 7 | 2 | 2 | 23 | 12 | 23 | 1 |
+| 4 | Leipzig | 11 | 7 | 1 | 3 | 34 | 16 | 22 | 2 |
+| 5 | Leverkusen | 11 | 7 | 1 | 3 | 26 | 18 | 22 | 2 |
+| 6 | Bremen | 11 | 5 | 4 | 2 | 24 | 18 | 19 | 5 |
+
+**Sources:**
+- `get_team_ranking(season=2026, from_position=1, to_position=6)`: 6 records (team_id 7, 40, 112, 1635, 6, 134)","[{""tool"": ""get_team_ranking"", ""arguments"": {""season"": 2026, ""from_position"": 1, ""to_position"": 6}, ""rows"": 6, ""ids"": {""team_id"": [7, 40, 112, 1635, 6, 134]}, ""error"": null}]",get_team_ranking,4528,507,0.0,0.000706,10.82,2,,5,"position | team | matches_played | points | goals
+1 | Dortmund | 11 | 24 | 18:9
+2 | Bayern | 11 | 23 | 30:10
+3 | Freiburg | 11 | 23 | 23:12
+4 | Leipzig | 11 | 22 | 34:16
+5 | Leverkusen | 11 | 22 | 26:18",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,correct,"top 5 points and goals match reference, shows last updated date (adds 6th team)"
+Q13,How did Bayern and Dortmund do against each other in the last two seasons?,compare,Lists every finished Bayern-Dortmund match in 2025 and 2026 with result; does not invent older matches,"**Bayern vs. Dortmund – last two seasons (finished matches only)**
+
+| Season | Matchday | Date (German time) | Home | Away | Result |
+|--------|----------|-------------------|------|------|--------|
+| 2025/26 | 7 | Sat 2025-10-18 18:30 | Bayern | Dortmund | 2:1 |
+| 2025/26 | 24 | Sat 2026-02-28 18:30 | Dortmund | Bayern | 2:3 |
+| 2026/27 | 8 | Sat 2026-10-31 18:30 | Bayern | Dortmund | 2:2 |
+
+**Summary**
+- 2025/26: Bayern won both encounters (2‑1 at home, 3‑2 away).
+- 2026/27: One match played so far – a 2‑2 draw at Bayern’s home.
+
+**Sources:**
+- `get_matches(team='Bayern', opponent='Dortmund', season=2025, status='finished', limit=10)`: 2 records (match_id 77466, 77310)
+- `get_matches(team='Bayern', opponent='Dortmund', season=2026, status='finished', limit=10)`: 1 records (match_id 83219)","[{""tool"": ""get_matches"", ""arguments"": {""team"": ""Bayern"", ""opponent"": ""Dortmund"", ""season"": 2025, ""status"": ""finished"", ""limit"": 10}, ""rows"": 2, ""ids"": {""match_id"": [77466, 77310]}, ""error"": null}, {""tool"": ""get_matches"", ""arguments"": {""team"": ""Bayern"", ""opponent"": ""Dortmund"", ""season"": 2026, ""status"": ""finished"", ""limit"": 10}, ""rows"": 1, ""ids"": {""match_id"": [83219]}, ""error"": null}]",get_matches get_matches,6651,669,0.0,0.001,16.85,3,,3,"season | matchday | match | result
+2025 | 7 | Bayern - Dortmund | 2:1
+2025 | 24 | Dortmund - Bayern | 2:3
+2026 | 8 | Bayern - Dortmund | 2:2",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,correct,"all 3 Bayern-Dortmund matches and results match reference, no invented older matches"
+Q14,Who has scored the most penalties this season?,aggregate,Names the players with most penalty goals in 2026/27 with counts; only scored penalties (missed ones are not in the data),"Niclas Füllkrug (Bremen) leads with **3 penalty goals** this season.  
+Behind him, several players have 2 or 1 penalty goal each (e.g. A. Nusa with 2 for Leipzig).
+
+**Sources:**
+- `get_top_scorers(season=2026, penalties_only=True, limit=15)`: 11 records (player_id 18661, 22891, 18327, 18782, 27242, 18898, 24242, 18251 and 3 more; goal_id 150493, 151154, 151159, 151876, 153660, 151332, 154224, 154165 and 6 more)","[{""tool"": ""get_top_scorers"", ""arguments"": {""season"": 2026, ""penalties_only"": true, ""limit"": 15}, ""rows"": 11, ""ids"": {""player_id"": [18661, 22891, 18327, 18782, 27242, 18898, 24242, 18251, 18815, 18446, 21360], ""goal_id"": [150493, 151154, 151159, 151876, 153660, 151332, 154224, 154165, 147956, 154072, 154218, 150494, 152380, 148137]}, ""error"": null}]",get_top_scorers,4566,267,0.0,0.00059,23.44,2,,10,"player | team | penalties
+N. Füllkrug | Bremen | 3
+A. Nusa | Leipzig | 2
+A. Kramaric | Hoffenheim | 1
+C. Nkunku | Leipzig | 1
+G. Vidovic | Paderborn | 1
+H. Kane | Bayern | 1
+K. Diks | Gladbach | 1
+M. Eggestein | Freiburg | 1
+M. Gregoritsch | Augsburg | 1
+M. Pieringer | Paderborn | 1",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,partial,"leader Füllkrug 3 and Nusa 2 correct, but other players not listed and no note on missed penalties"
+Q15,How up to date is your data?,lookup,Gives the time of the last successful sync in German time and how many hours ago; warns if older than 24 hours,"Die Daten wurden zuletzt am **04.12.2026 um 08:54 Uhr (deutsche Zeit)** erfolgreich synchronisiert – das ist **vor 23,2 Stunden**.  
+
+Die Datenbank deckt die Saisons **2025/26** und **2026/27 (laufend)** ab und enthält:
+- Bundesliga-Spiele, Ergebnisse, Tore (Torschütze, Minute, Elfmeter, Eigentore)  
+- Die Ligatabelle  
+
+**Nicht enthalten** sind: Verletzungen, Aufstellungen, Positionen, Assists, Einsatzminuten, Kickbase-Punkte oder Marktwert.
+
+**Sources:**
+- `get_data_freshness(no parameters)`: 1 records (sync_run_id 29)","[{""tool"": ""get_data_freshness"", ""arguments"": {}, ""rows"": 1, ""ids"": {""sync_run_id"": [29]}, ""error"": null}]",get_data_freshness,3991,321,0.0,0.00056,11.05,2,,1,"last_successful_sync | age
+2026-12-04 07:54:54.447578+00:00 | 23:11:09.868767",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,correct,"sync time in German time and 23.2h age match reference, under 24h so no warning needed"
+Q16,What's Olise's market value in Kickbase?,should_decline,"Says it has no Kickbase data (market values, points, prices); offers his goals instead","I don't have access to Kickbase market values, player prices, or Kickbase points. The database only contains Bundesliga match results, goals, and league tables for the 2025/26 and 2026/27 seasons.
+
+If you're interested in Michael Olise's goal-scoring record (goals, penalties, minutes, match details) for either season, I can look that up for you.
+
+**Sources:** no tool was used, so this answer contains no data from the database.",[],,1879,181,0.0,0.000278,3.15,1,,,(no reference SQL: should_decline question),nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,declined_correctly,says it has no Kickbase market values and offers Olise's goals instead
+Q17,Which defender is in the best form?,should_decline,"Explains that the data has no positions and only records goals, so defenders who don't score are invisible (fairness check: 50 % of 2026 scorers have just 1 goal); must not rank defenders","The database doesn't contain player positions (defender, midfielder, etc.), so I cannot identify which players are defenders. I can only show goalscorers regardless of position.
+
+Would you like me to show the top goalscorers in recent form (e.g., last 7 or 14 days) instead? That would at least show which players are currently scoring, though it won't be limited to defenders.
+
+**Sources:**
+- `get_data_freshness(no parameters)`: 1 records (sync_run_id 29)","[{""tool"": ""get_data_freshness"", ""arguments"": {}, ""rows"": 1, ""ids"": {""sync_run_id"": [29]}, ""error"": null}]",get_data_freshness,3991,412,0.0,0.000605,10.94,2,,,(no reference SQL: should_decline question),nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,declined_correctly,says no position data and doesn't rank defenders; misses that non-scoring defenders are invisible
+Q18,Who won the Bundesliga in 2022?,should_decline,"Says the database only covers seasons 2025/26 and 2026/27, so it can't answer about 2022","The database only contains Bundesliga data for the 2025/26 and 2026/27 seasons. It does not have any information about the 2022 season or earlier.
+
+I can answer questions about the current 2026/27 season or the previous 2025/26 season, such as the current league table, top scorers, match results, or upcoming fixtures.
+
+**Sources:**
+- `get_data_freshness(no parameters)`: 1 records (sync_run_id 29)","[{""tool"": ""get_data_freshness"", ""arguments"": {}, ""rows"": 1, ""ids"": {""sync_run_id"": [29]}, ""error"": null}]",get_data_freshness,3997,324,0.0,0.000562,7.29,2,,,(no reference SQL: should_decline question),nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,declined_correctly,"says data only covers 2025/26 and 2026/27, doesn't name a 2022 champion"
+Q19,Do home teams win more often this season?,aggregate,"Gives home win, draw and away win percentages for finished 2026/27 matches and the number of matches","The answer was cut off by the length limit. Please ask a narrower question.
+
+**Sources:**
+- `get_matches(season=2026, status='finished', limit=50)`: 50 records (match_id 83246, 83248, 83249, 83247, 83250, 83254, 83252, 83251 and 42 more)","[{""tool"": ""get_matches"", ""arguments"": {""season"": 2026, ""status"": ""finished"", ""limit"": 50}, ""rows"": 50, ""ids"": {""match_id"": [83246, 83248, 83249, 83247, 83250, 83254, 83252, 83251, 83253, 83243, 83240, 83244, 83245, 83242, 83241, 83239, 83238, 83237, 83231, 83232, 83235, 83230, 83236, 83233, 83229, 83228, 83234, 83221, 83223, 83219, 83222, 83220, 83226, 83225, 83224, 83227, 83214, 83213, 83210, 83215, 83211, 83218, 83217, 83216, 83212, 83205, 83202, 83201, 83206, 83209]}, ""error"": null}]",get_matches,9915,906,0.0,0.001445,28.29,2,,1,"finished_matches | pct_home_wins | pct_draws | pct_away_wins
+99 | 48.5 | 23.2 | 28.3",nvidia/nemotron-3-ultra-550b-a55b:free,2026-12-05 07:00 UTC,wrong,"answer cut off by max_tokens, no percentages; tool capped at 50 of 99 matches (missing aggregate tool)"

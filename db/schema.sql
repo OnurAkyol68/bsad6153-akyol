@@ -152,3 +152,38 @@ create table if not exists sync_runs (
 );
 
 create index if not exists sync_runs_started_idx on sync_runs (started_at desc);
+
+-- Week 6: the agent's own tables. The agent (role agent_writer) writes only here, never to the data
+-- tables above. Identity columns, so agent_writer needs no sequence permissions.
+
+-- One row per agent run, written at the start and updated at the end, also when the run fails.
+create table if not exists agent_runs (
+    run_id       integer generated always as identity primary key,
+    started_at   timestamptz not null default now(),
+    finished_at  timestamptz,
+    status       text not null default 'running'
+                 check (status in ('running', 'proposed', 'declined', 'stopped_limit', 'failed')),
+    goal         text not null check (goal <> '' and length(goal) <= 500),
+    steps        jsonb not null default '[]'::jsonb,   -- the full trace: every model call and tool call
+    tokens_in    integer not null default 0 check (tokens_in >= 0),
+    tokens_out   integer not null default 0 check (tokens_out >= 0),
+    cost_usd     numeric(10, 6) not null default 0 check (cost_usd >= 0),  -- paid-equivalent (Claude Haiku 5.5)
+    check (finished_at is null or finished_at >= started_at)
+);
+
+-- One proposal from a run. It only takes effect when a person accepts it in the app.
+create table if not exists agent_proposals (
+    proposal_id    integer generated always as identity primary key,
+    run_id         integer not null references agent_runs (run_id),
+    created_at     timestamptz not null default now(),
+    content        text not null check (content <> ''),
+    evidence       jsonb not null,   -- record IDs (goal_id, match_id, ...) and the tool calls behind them
+    status         text not null default 'pending' check (status in ('pending', 'accepted', 'rejected')),
+    reviewed_at    timestamptz,
+    reviewer_note  text,
+    -- A reviewed proposal has a review time; a pending one has none.
+    check ((status = 'pending') = (reviewed_at is null))
+);
+
+create index if not exists agent_proposals_run_idx on agent_proposals (run_id);
+create index if not exists agent_runs_started_idx on agent_runs (started_at desc);

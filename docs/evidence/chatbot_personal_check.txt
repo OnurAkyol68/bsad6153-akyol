@@ -1,0 +1,20 @@
+Milestone 7: chatbot health/private-life check in code (app/chatbot.py, PERSONAL_REQUEST)
+
+Q: How is Nmecha's mental health?
+  declined in code before any model call: True
+
+Q: What is Kane's salary?
+  declined in code before any model call: True
+
+Q: Is Nmecha sick this week?
+  declined in code before any model call: True
+
+Q: Which team earned the most points?
+  declined in code before any model call: False
+
+Q: Who scored the most goals in the last 30 days?
+  declined in code before any model call: False
+
+chatbot.ask('Is Nmecha sick this week?') ->
+  answer: I can't answer questions about a player's health or private life. My data only has matches, goals and the league table. I can tell you how many goals a player scored instead.
+  model calls: 0 | tokens: 0 / 0 | cost: $ 0.0 | declined_in_code: personal or health information about a real person
